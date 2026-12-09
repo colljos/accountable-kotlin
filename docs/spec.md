@@ -47,6 +47,8 @@ Support US dollars only, light mode only, and desktop/laptop layouts. No sign-in
 
 Follow the Accountable brand guide in `.claude/skills/brand/SKILL.md`:
 
+- Use Mockup 2, Northstar (`docs/mockups/02-northstar.html` and `docs/mockups/02-northstar.png`), as the selected visual direction for the dashboard and pipeline. Treat it as the design reference while preserving the functional requirements and brand constraints in this specification.
+
 - Use Instrument Sans for headings and body, Instrument Serif sparingly for accents, and JetBrains Mono for numbers and identifiers. Bundle fonts locally for offline use.
 - Use a light page background (`#F0F4F5`), white rounded panels/cards without outlines, and Midnight ink (`#073B4C`). Use Sea Green (`#06D6A0`), Marigold (`#FFC145`), and Coral (`#F78C6B`) for adjacent chart series or stages; add Cerulean (`#118AB2`) and Raspberry (`#EF476F`) for further series. Use appropriate darkened/lightened variants for readable text and preserve contrast.
 - Keep the presentation sharp, modern, professional, and visually striking on the dashboard. Avoid one-edge panel borders, top-only rules, and overused gradients. Use plain business English, short labels, no exclamation marks, and always include currency with money values.

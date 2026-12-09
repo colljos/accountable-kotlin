@@ -1,1 +1,1 @@
-The MVP intent and specification are complete and aligned with the Kotlin/Spring Boot stack; implementation has not yet started.
+The MVP intent and specification are complete and aligned with the Kotlin/Spring Boot stack. Mockup 2, Northstar, is the selected dashboard and pipeline design direction. Implementation has not yet started.
