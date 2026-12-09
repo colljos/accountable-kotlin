@@ -157,7 +157,9 @@ test('completes the CRM workflow in Chrome against an isolated database', async 
   await saveForm(boardDeal);
 
   const qualified = page.getByRole('region', { name: 'Qualified column' });
+  await qualified.getByRole('button', { name: /more deals/ }).click();
   const renewalCard = qualified.locator('.deal-card').filter({ hasText: 'E2E Renewal' });
+  await expect(renewalCard).toBeVisible();
   const targetCard = proposal.locator('.deal-card').filter({ hasText: 'Forecasting toolkit' });
   const stageMove = page.waitForResponse(
     (response) => response.url().endsWith('/api/pipeline/moves') && response.request().method() === 'POST',
@@ -199,6 +201,7 @@ test('completes the CRM workflow in Chrome against an isolated database', async 
   expect(savedOrder).not.toEqual(orderBeforeReorder);
   await page.reload();
   const persistedProposal = page.getByRole('region', { name: 'Proposal column' });
+  await persistedProposal.getByRole('button', { name: /more deals/ }).click();
   await expect(persistedProposal.getByRole('link', { name: 'E2E Renewal' })).toBeVisible();
   await expect.poll(() => persistedProposal.locator('.deal-card h4 a').allTextContents()).toEqual(savedOrder);
   await persistedProposal.getByRole('link', { name: 'E2E Renewal' }).click();

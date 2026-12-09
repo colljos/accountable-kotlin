@@ -31,6 +31,30 @@ describe('Pipeline', () => {
     ]);
   });
 
+  it('summarizes extra cards and lets the user expand a stage', async () => {
+    const overflowDeals = [
+      ...deals,
+      ...Array.from({ length: 3 }, (_, index) => ({
+        ...deals[2],
+        id: 100 + index,
+        name: `New opportunity ${index + 1}`,
+        valueUsd: 5_000,
+        position: index + 2,
+      })),
+    ];
+    fakeApi([{ method: 'GET', path: '/pipeline', respond: () => pipelineBoard(overflowDeals) }]);
+    const { user } = renderApp('/pipeline');
+
+    const newLane = await screen.findByRole('region', { name: 'New column' });
+    expect(within(newLane).getByRole('link', { name: 'New opportunity 1' })).toBeInTheDocument();
+    expect(within(newLane).queryByRole('link', { name: 'New opportunity 2' })).not.toBeInTheDocument();
+
+    await user.click(within(newLane).getByRole('button', { name: /2 more deals/ }));
+
+    expect(within(newLane).getByRole('link', { name: 'New opportunity 2' })).toBeInTheDocument();
+    expect(within(newLane).getByRole('link', { name: 'New opportunity 3' })).toBeInTheDocument();
+  });
+
   it('marks late open deals on their cards', async () => {
     fakeApi([{ method: 'GET', path: '/pipeline', respond: () => pipelineBoard() }]);
     renderApp('/pipeline');

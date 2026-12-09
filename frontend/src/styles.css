@@ -224,6 +224,18 @@ textarea {
   align-items: center;
 }
 
+.current-period {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 /* Buttons */
 .button {
   display: inline-flex;
@@ -1104,59 +1116,38 @@ th[aria-sort] .sort-icon {
 
 .funnel {
   list-style: none;
-  margin: 6px 0 0;
+  margin: 12px 0 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .funnel-step {
-  display: grid;
-  grid-template-columns: 120px 1fr 64px;
-  gap: 12px;
-  align-items: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 10px;
+}
+
+.funnel-step strong {
+  font: 600 13px var(--mono);
+  white-space: nowrap;
 }
 
 .funnel-label {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.funnel-track {
-  display: flex;
-  justify-content: center;
-}
-
-.funnel-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  border-radius: 10px;
-  border-left: 0;
-  box-shadow: inset 0 0 0 1px rgba(7, 59, 76, 0.05);
-}
-
-.funnel-bar b {
-  font: 600 12px var(--mono);
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 11px;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0 8px;
-}
-
-.funnel-count {
-  font: 11px var(--mono);
-  color: var(--soft);
-  text-align: right;
 }
 
 .funnel-closed {
-  margin: 14px 0 0;
-  font-size: 12px;
-  font-family: var(--mono);
-}
-
-.funnel-closed span {
-  font-family: var(--sans);
+  margin: 12px 0 0;
+  font-size: 11px;
   color: var(--soft);
 }
 
@@ -1384,6 +1375,22 @@ th[aria-sort] .sort-icon {
   background: #f2f6f6;
   border-radius: 5px;
   padding: 2px 6px;
+}
+
+.extra {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.extra:hover {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
 }
 
 .add {

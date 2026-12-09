@@ -70,9 +70,25 @@ function SortableDealCard({ deal }: { deal: Deal }) {
   );
 }
 
-function Lane({ info, deals, onAdd }: { info: StageInfo; deals: Deal[]; onAdd: () => void }) {
+function Lane({
+  info,
+  deals,
+  expanded,
+  onAdd,
+  onToggleExpanded,
+}: {
+  info: StageInfo;
+  deals: Deal[];
+  expanded: boolean;
+  onAdd: () => void;
+  onToggleExpanded: () => void;
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: info.stage });
   const totals = totalsOf(deals);
+  const visibleCount = info.open ? 3 : 2;
+  const visibleDeals = expanded ? deals : deals.slice(0, visibleCount);
+  const moreCount = deals.length - visibleDeals.length;
+  const moreValue = deals.slice(visibleDeals.length).reduce((total, deal) => total + deal.valueUsd, 0);
   return (
     <section className="lane" aria-label={`${info.label} column`} data-stage={info.stage}>
       <header className="lane-head">
@@ -92,12 +108,17 @@ function Lane({ info, deals, onAdd }: { info: StageInfo; deals: Deal[]; onAdd: (
       </div>
       <SortableContext id={info.stage} items={deals.map((deal) => cardId(deal.id))} strategy={verticalListSortingStrategy}>
         <div ref={setNodeRef} className={isOver ? 'lane-cards over' : 'lane-cards'}>
-          {deals.map((deal) => (
+          {visibleDeals.map((deal) => (
             <SortableDealCard key={deal.id} deal={deal} />
           ))}
           {deals.length === 0 && <p className="lane-empty">Drop a deal here</p>}
         </div>
       </SortableContext>
+      {deals.length > visibleCount && (
+        <button type="button" className="extra" aria-expanded={expanded} onClick={onToggleExpanded}>
+          {expanded ? '− Show fewer deals' : `+ ${plural(moreCount, 'more deal')}${info.open ? ` · ${formatUsd(moreValue)}` : ''}`}
+        </button>
+      )}
       <button type="button" className="add" onClick={onAdd} aria-label={`Add a deal to ${info.label}`}>
         ＋ Add a deal
       </button>
@@ -109,6 +130,7 @@ export function PipelinePage() {
   const board = usePipeline();
   const queryClient = useQueryClient();
   const [columns, setColumns] = useState<BoardColumns | null>(null);
+  const [expandedStages, setExpandedStages] = useState<Set<Stage>>(() => new Set());
   const [activeDealId, setActiveDealId] = useState<number | null>(null);
   const [addingTo, setAddingTo] = useState<Stage | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
@@ -130,6 +152,14 @@ export function PipelinePage() {
 
   const stageOf = (id: UniqueIdentifier): Stage | undefined => (isStage(id) ? id : findStageOf(columns, dealIdOf(id)));
   const restoreSavedBoard = () => board.data && setColumns(boardColumns(board.data));
+  const toggleExpanded = (stage: Stage) => {
+    setExpandedStages((current) => {
+      const next = new Set(current);
+      if (next.has(stage)) next.delete(stage);
+      else next.add(stage);
+      return next;
+    });
+  };
 
   const handleDragStart = ({ active }: DragStartEvent) => {
     const dealId = dealIdOf(active.id);
@@ -218,7 +248,7 @@ export function PipelinePage() {
           <strong data-testid="board-expected-revenue">{formatUsd(open.expectedRevenueUsd)}</strong>
         </div>
         <div className="board-total-note">
-          {plural(open.dealCount, 'open deal')} · {move.isPending ? 'Saving…' : 'Saved on this computer'}
+          {plural(open.dealCount, 'open deal')} · {move.isPending ? 'Saving…' : 'Saved locally'}
         </div>
       </section>
       {moveError && (
@@ -236,7 +266,17 @@ export function PipelinePage() {
       >
         <section className="board" aria-label="Pipeline board">
           {STAGES.map((info) => (
-            <Lane key={info.stage} info={info} deals={columns[info.stage]} onAdd={() => setAddingTo(info.stage)} />
+            <Lane
+              key={info.stage}
+              info={info}
+              deals={columns[info.stage]}
+              expanded={expandedStages.has(info.stage)}
+              onToggleExpanded={() => toggleExpanded(info.stage)}
+              onAdd={() => {
+                setExpandedStages((current) => new Set(current).add(info.stage));
+                setAddingTo(info.stage);
+              }}
+            />
           ))}
         </section>
         <DragOverlay>{activeDeal ? <article className="deal-card dragging"><DealCardContent deal={activeDeal} /></article> : null}</DragOverlay>

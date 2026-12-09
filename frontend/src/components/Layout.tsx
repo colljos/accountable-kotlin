@@ -28,7 +28,7 @@ export function Layout() {
         <div className="mast-right">
           <span className="saved">
             <i aria-hidden="true" />
-            Saved on this computer
+            Saved locally
           </span>
         </div>
       </header>

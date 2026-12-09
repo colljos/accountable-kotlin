@@ -33,6 +33,9 @@ function monthComparison(dashboard: Dashboard): string {
   return `${change > 0 ? '↑' : '↓'} ${Math.abs(change)}% from ${previousName}`;
 }
 
+const currentMonthLabel = (today: string) =>
+  new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`));
+
 function FollowUpItem({ followUp, today, onDone, busy }: { followUp: FollowUp; today: string; onDone: () => void; busy: boolean }) {
   const { activity, status, subjectType, subjectName } = followUp;
   const subjectId = (subjectType === 'CONTACT' ? activity.contactId : activity.dealId) ?? 0;
@@ -96,8 +99,6 @@ export function DashboardPage() {
   const data = dashboard.data;
   const { followUpCounts, openPipeline, wonThisMonth } = data;
   const openStages = data.stageTotals.filter((total) => STAGE_BY_KEY[total.stage].open);
-  const closedStages = data.stageTotals.filter((total) => !STAGE_BY_KEY[total.stage].open);
-  const largestOpenStage = Math.max(...openStages.map((total) => total.valueUsd), 1);
 
   return (
     <>
@@ -105,9 +106,14 @@ export function DashboardPage() {
         eyebrow={formatLongDate(data.today)}
         title="Sales, in focus"
         actions={
-          <button type="button" className="button" onClick={() => setCreatingDeal(true)}>
-            ＋ New deal
-          </button>
+          <>
+            <time className="current-period" dateTime={wonThisMonth.month}>
+              {currentMonthLabel(data.today)}
+            </time>
+            <button type="button" className="button" onClick={() => setCreatingDeal(true)}>
+              ＋ New deal
+            </button>
+          </>
         }
       />
 
@@ -248,27 +254,21 @@ export function DashboardPage() {
             {openStages.map((total) => {
               const info = STAGE_BY_KEY[total.stage];
               return (
-                <li key={total.stage} className="funnel-step">
+                <li
+                  key={total.stage}
+                  className="funnel-step"
+                  style={{ backgroundColor: info.tint }}
+                  aria-label={`${info.label}, ${formatUsd(total.valueUsd)}, ${info.defaultProbability}% probability, ${plural(total.dealCount, 'open deal')}`}
+                >
+                  <strong>{formatUsd(total.valueUsd)}</strong>
                   <span className="funnel-label">
                     {info.label} · {info.defaultProbability}%
                   </span>
-                  <span className="funnel-track">
-                    <span
-                      className="funnel-bar"
-                      style={{ width: `${Math.max(8, (total.valueUsd / largestOpenStage) * 100)}%`, background: info.tint, borderColor: info.color }}
-                    >
-                      <b>{formatUsd(total.valueUsd)}</b>
-                    </span>
-                  </span>
-                  <span className="funnel-count">{plural(total.dealCount, 'deal')}</span>
                 </li>
               );
             })}
           </ol>
-          <p className="funnel-closed">
-            {closedStages.map((total) => `${stageLabel(total.stage)} ${formatUsd(total.valueUsd)}`).join(' · ')}
-            <span> · Closed deals are not part of the forecast</span>
-          </p>
+          <p className="funnel-closed">Closed deals are not part of the open forecast.</p>
         </article>
         <article className="panel">
           <div className="panel-head">

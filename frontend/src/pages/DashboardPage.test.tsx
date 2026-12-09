@@ -10,6 +10,7 @@ describe('Dashboard', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sales, in focus' })).toBeInTheDocument();
     expect(screen.getByText('Wednesday, December 9, 2026')).toBeInTheDocument();
+    expect(screen.getByText('December 2026')).toBeInTheDocument();
     expect(screen.getByTestId('open-pipeline')).toHaveTextContent('$286,000');
     expect(screen.getByTestId('expected-revenue')).toHaveTextContent('$106,500');
     expect(screen.getByTestId('won-this-month')).toHaveTextContent('$38,400');
@@ -19,12 +20,13 @@ describe('Dashboard', () => {
     expect(screen.getByRole('img', { name: 'Bar chart of deal value by stage' })).toBeInTheDocument();
 
     const funnel = within(screen.getByRole('list', { name: 'Sales funnel' })).getAllByRole('listitem');
-    expect(funnel.map((step) => step.textContent)).toEqual([
-      'New · 10%$70,0004 deals',
-      'Qualified · 25%$92,0004 deals',
-      'Proposal · 50%$66,0003 deals',
-      'Negotiation · 75%$58,0003 deals',
+    expect(funnel.map((step) => step.getAttribute('aria-label'))).toEqual([
+      'New, $70,000, 10% probability, 4 open deals',
+      'Qualified, $92,000, 25% probability, 4 open deals',
+      'Proposal, $66,000, 50% probability, 3 open deals',
+      'Negotiation, $58,000, 75% probability, 3 open deals',
     ]);
+    expect(screen.getByText('Closed deals are not part of the open forecast.')).toBeInTheDocument();
 
     const followUps = within(screen.getByRole('list', { name: 'Follow-ups' })).getAllByRole('listitem');
     expect(followUps[0]).toHaveTextContent('Follow up on pricing');
