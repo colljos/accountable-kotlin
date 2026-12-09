@@ -14,3 +14,10 @@ Run `npm run seed` to replace the local database contents with the sample data. 
 ### Back up and restore
 
 Stop the app before copying the database file. Copy `backend/data/accountable.mv.db` to a secure backup location. To restore, stop the app and replace that file with the backup copy before starting the app again. Keep the file private because it contains local CRM data.
+
+### Bugs to fix
+When creating a new deal, the dialog box allow selection of a contact from any organisation, not from the organisation selected.
+When moving a Deal from one stage (source) of the pipeline to the next (destination) where the next pipeline has more than one deal, the newly moved deal card hides (is superimposed on top of) the last deal card from the destination pipeline column. The disappeared card will reappear again once dragging the new deal back or forward in the pipeline.
+
+### Ideas for Later
+In the Dashboard, I would like the "Deal value by stage" graph to be rendered like a funnel (e.g. a funnel chart).
