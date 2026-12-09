@@ -53,9 +53,9 @@ Follow the Accountable brand guide in `.claude/skills/brand/SKILL.md`:
 
 ## Technical design
 
-Use the stack defined in `docs/TECH_STACK.md`: TypeScript, React, and Vite in `frontend/`; Python 3.12, uv, and FastAPI in `backend/`; a JSON API between frontend and backend; and local SQLite persistence through SQLAlchemy Core without raw SQL. Seed sample data when the database is first created. Keep the application usable without external network access.
+Use the stack defined in `docs/TECH_STACK.md`: TypeScript, React, and Vite in `frontend/`; Kotlin with Spring Boot 4.2 and Spring Web MVC in `backend/`; Gradle with Kotlin DSL for backend dependency management; and a JSON REST API between frontend and backend. Persist data in a local H2 database file using Spring Data JPA, and seed sample data when the database is first created. Keep the application usable without external network access.
 
-Root commands: `npm run dev` starts the app, `npm test` runs the full test suite, and `npm run seed` resets sample data. Tests use an isolated database and cover frontend behavior with Vitest, backend behavior with pytest, and end-to-end flows in installed Google Chrome through Playwright Test.
+Root commands: `npm run dev` starts the app, `npm test` runs the full test suite, and `npm run seed` resets sample data. Tests use an isolated database and cover frontend behavior with Vitest, backend behavior with Kotlin unit tests, and end-to-end flows in installed Google Chrome through Playwright Test (`@playwright/test`) in `e2e/`.
 
 ## Acceptance
 
