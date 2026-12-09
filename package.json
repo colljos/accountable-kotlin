@@ -1,0 +1,28 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Accountable: a local sales CRM",
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web --prefix-colors cyan,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "node scripts/gradle.mjs bootRun",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "seed": "node scripts/gradle.mjs seed",
+    "test": "npm run test:frontend && npm run test:backend && npm run test:e2e",
+    "test:frontend": "npm test --workspace frontend",
+    "test:backend": "node scripts/gradle.mjs test",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.1.0"
+  }
+}

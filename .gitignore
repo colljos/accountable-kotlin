@@ -43,6 +43,11 @@ htmlcov/
 coverage.xml
 coverage/
 
+# Kotlin and Gradle (backend)
+.gradle/
+.kotlin/
+backend/data/
+
 # Local databases
 *.db
 *.sqlite
