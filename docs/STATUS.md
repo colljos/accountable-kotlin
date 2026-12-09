@@ -1,1 +1,1 @@
-The project has not yet started.
+The MVP intent has been clarified; implementation has not yet started.
