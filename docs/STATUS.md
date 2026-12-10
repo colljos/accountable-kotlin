@@ -24,6 +24,7 @@ The deployment improvement guide now requires checking review findings against t
 - Run `npm test` to execute all frontend unit, backend unit/integration, and Chrome end-to-end suites. They run sequentially, and the command fails if any suite fails. The E2E tests use their own isolated database and do not change the default local data.
 - Run `npm run check` for Prettier, ESLint, TypeScript, frontend unit tests with at least 80% coverage, backend Ktlint/Detekt/JUnit, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without E2E; `npm run format` fixes frontend formatting. Gitleaks must be installed and available on `PATH`; the local git-ignored `.env` is allowlisted.
 - From `backend/`, run `./gradlew check` for Ktlint, Detekt, and JUnit tests, or `./gradlew check-quick` for the static checks without tests.
+- `npm install` installs Lefthook's pre-commit hook; it formats staged Prettier-supported files and runs frontend lint/typecheck plus Gitleaks, without tests. Junie Stop and PreToolUse hooks are in `.junie/config.json`; load it explicitly and set `JUNIE_STOP_HOOK_BLOCK_CAP=1` to cap a task at one blocked submission.
 
 ### Reset sample data
 
@@ -34,8 +35,10 @@ Run `npm run seed` to replace the local database contents with the sample data. 
 Stop the app before copying the database file. Copy `backend/data/accountable.mv.db` to a secure backup location. To restore, stop the app and replace that file with the backup copy before starting the app again. Keep the file private because it contains local CRM data.
 
 ### Bugs to fix
+
 When creating a new deal, the dialog box allow selection of a contact from any organisation, not from the organisation selected.
 When moving a Deal from one stage (source) of the pipeline to the next (destination) where the next pipeline has more than one deal, the newly moved deal card hides (is superimposed on top of) the last deal card from the destination pipeline column. The disappeared card will reappear again once dragging the new deal back or forward in the pipeline.
 
 ### Ideas for Later
+
 In the Dashboard, I would like the "Deal value by stage" graph to be rendered like a funnel (e.g. a funnel chart).

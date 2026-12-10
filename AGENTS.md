@@ -12,6 +12,11 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+## Hooks
+
+- `npm install` installs Lefthook. The pre-commit hook formats staged Prettier-supported files, then runs frontend lint, typechecking, and Gitleaks; it does not run tests.
+- Junie hooks are defined in `.junie/config.json`. Project hooks are ignored unless that file is explicitly loaded; set `JUNIE_STOP_HOOK_BLOCK_CAP=1` in Junie's environment to allow at most one Stop-hook block per task.
+
 ## Tests
 
 - Run `npm run check` from the repository root for frontend formatting, linting, typechecking, unit coverage, backend checks, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without end-to-end tests; `npm run format` fixes frontend formatting.

@@ -1,3 +1,31 @@
 {
-  "skill-locations": ["../.claude/skills"]
+  "skill-locations": ["../.claude/skills"],
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/check-junie-stop.sh",
+            "timeout": 1800,
+            "blockOnError": true
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|apply_patch|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/protect-junie-env.mjs",
+            "timeout": 10,
+            "strictJsonOutput": true,
+            "blockOnError": true
+          }
+        ]
+      }
+    ]
+  }
 }

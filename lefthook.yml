@@ -1,0 +1,13 @@
+pre-commit:
+  parallel: false
+  commands:
+    format:
+      glob: "*.{css,html,js,json,jsx,md,mjs,ts,tsx,yaml,yml}"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+    lint:
+      run: npm run lint --workspace frontend
+    types:
+      run: npm run typecheck --workspace frontend
+    gitleaks:
+      run: npm run check:secrets
