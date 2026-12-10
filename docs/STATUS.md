@@ -10,7 +10,7 @@ Backend Detekt excludes test sources from `MaxLineLength`; production violations
 
 Dark mode is implemented with a persistent accessible toggle, centralized light and dark tokens, and unit and browser coverage for preferences, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 
-The deployment improvement guide now requires checking review findings against the final tree, including verifying exact deliverable paths and removing stale draft or runner metadata.
+The deployment improvement guide now requires classifying each finding as fixed, open, or unverified against the final tree, checking relevant test coverage, and verifying exact deliverable paths and stale draft or runner metadata. The deal form still lists contacts across organizations, confirming that bug remains open. The pipeline E2E test moves a deal into a populated column but does not assert that all cards remain separately visible, so the reported overlap remains unverified.
 
 ### Documentation
 
