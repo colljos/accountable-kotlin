@@ -4,6 +4,10 @@ Dark mode is implemented with a persistent accessible toggle, centralized light 
 
 The deployment improvement guide now requires checking review findings against the final tree, including verifying exact deliverable paths and removing stale draft or runner metadata.
 
+### Documentation
+
+`docs/spec.md` is the authoritative description of the current product. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders.
+
 ### Run and test
 
 - Prerequisites: Node.js 24 or later and JDK 25. Install dependencies with `npm install`.

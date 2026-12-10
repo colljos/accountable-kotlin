@@ -1,67 +1,54 @@
-# Accountable MVP specification
+# Accountable product specification
 
-## Concerns
+## Problem and product
 
-- The brand guide names Google Fonts, while the app must work offline. Bundle the chosen font files locally rather than fetching them at runtime; confirm font licensing before distribution.
-- No logo or wordmark is specified. Use a simple text “Accountable” wordmark unless a proper brand asset is supplied; `assets/accountable.jpg` is not defined as a logo.
-- The reporting period and date basis are unspecified. This draft uses the computer’s local dates, the current calendar month for headline figures, and the trailing 12 calendar months for the revenue chart.
-- Requiredness of organization and main-contact links is unspecified. This draft treats them as optional, consistent with records remaining after links are cleared.
-- The brand guide does not specify every dark-theme semantic color or state. Define a complete set of theme tokens and verify text contrast for the chosen pairings against WCAG AA before release.
+Small businesses often track customers and sales in spreadsheets, inboxes, and people's heads. This makes it hard to see which organizations they work with, who their contacts are, what is in the sales pipeline, what last happened with a customer, and what needs to happen next.
 
-## Product and audience
+Accountable is a local, single-user sales CRM for a salesperson at a small B2B business. It brings organizations, contacts, deals, activity, and next steps into one place. This specification describes the product as it exists today; individual change intents and plans define work on the product but do not override this specification.
 
-Accountable is a local, single-user sales CRM for a salesperson at a small B2B business. The MVP runs on a laptop or desktop, with Google Chrome as the supported browser. It replaces spreadsheet- and inbox-based tracking with a clear view of organizations, contacts, deals, activity, and next steps.
+## Navigation and appearance
 
-## Requirements
+The desktop application has persistent navigation for Dashboard, Organizations, Contacts, Deals, and Pipeline. Each section provides useful loading, empty, and error states, and a way to open record details.
 
-### Navigation and screens
+- **Theme:** Light mode is the default. A light/dark toggle is available in the persistent navigation on every page, and the selected mode is remembered across reloads in browser storage. The active mode applies to every section, including charts, dialogs, and messages. Light mode keeps its established appearance, and the app does not follow the device theme automatically.
+- **Dashboard:** Shows won revenue, open pipeline value, weighted expected revenue, follow-ups, recent activity, and a sales funnel. It includes a line chart of deals won and revenue won by month over the trailing 12 calendar months, a bar chart of deal value by stage, and a visual pipeline summary. Figures stay consistent with saved records and refresh when data changes.
+- **Organizations:** Searchable, sortable table with add, edit, and delete actions. The detail view lists linked contacts and deals.
+- **Contacts:** Searchable, sortable table, filterable by Lead, Qualified, or Customer, with add, edit, and delete actions. The detail view shows its organization, deals where it is the main contact, and a newest-first activity timeline.
+- **Deals:** Searchable, sortable table with add, edit, and delete actions. The table shows stage, value, probability, close date, and an overdue indicator. The detail view shows its organization, main contact, and newest-first timeline.
+- **Pipeline:** Board with one column for each fixed stage, in this order: New, Qualified, Proposal, Negotiation, Won, Lost. Cards can be dragged between columns to change stage and within a column to reorder. The dropped order persists across reloads. A deal can be added directly to a column at that stage. The board shows open-deal value and expected revenue; open-stage totals appear per column. Won and Lost deals are excluded from open-pipeline totals.
 
-Provide five main sections, in a persistent desktop navigation: Dashboard, Organizations, Contacts, Deals, and Pipeline. Each section must include useful loading, empty, and error states, and a way to open a record’s detail view.
+## Records and business rules
 
-- **Theme:** Provide a light/dark toggle in the persistent navigation on every page. Light mode is the default, and the selected mode is remembered across reloads in browser storage. Apply the active mode across every section, including charts, dialogs, and messages. Light mode must retain its current appearance apart from the toggle; do not follow the device theme automatically.
-
-- **Dashboard:** Show won revenue, open pipeline value, weighted expected revenue, follow-ups, recent activity, and a sales funnel. Include a line chart of deals won and revenue won by month over the trailing 12 calendar months, a bar chart of deal value by stage, and a visual pipeline summary. Keep figures consistent with saved records and refresh them when data changes.
-- **Organizations:** Searchable, sortable table with add, edit, and delete actions. Detail view lists linked contacts and deals.
-- **Contacts:** Searchable, sortable table, filterable by Lead, Qualified, or Customer, with add, edit, and delete actions. Detail view shows its organization, deals where it is the main contact, and newest-first activity timeline.
-- **Deals:** Searchable, sortable table with add, edit, and delete actions. Show stage, value, probability, close date, and an overdue indicator. Detail view shows its organization, main contact, and newest-first timeline.
-- **Pipeline:** Board with one column for each fixed stage, in this order: New, Qualified, Proposal, Negotiation, Won, Lost. Cards can be dragged between columns to change stage and within a column to reorder. Dropped order persists across reloads. Add a deal directly to a column at that stage. Show open-deal value and expected revenue for the board and open-stage totals per column; exclude Won and Lost deals from open-pipeline totals.
-
-### Records and business rules
-
-- **Organization:** Name, website, industry, and notes. Has many contacts and deals. Deleting requires confirmation, preserves linked contacts and deals, and clears their organization links.
+- **Organization:** Name, website, industry, and notes. An organization has many contacts and deals. Deleting requires confirmation, preserves linked contacts and deals, and clears their organization links.
 - **Contact:** Name, email, phone, job title, optional organization, and status (Lead, Qualified, Customer). A lead is a contact with Lead status. Deleting requires confirmation and is blocked while any deal names the contact as its main contact. Once unlinked from those deals, deleting the contact also deletes its activities.
-- **Deal:** Name, optional organization and main contact, stage, value in USD, probability, and expected or actual close date. Probability is 10% at New, 25% at Qualified, 50% at Proposal, 75% at Negotiation, 100% at Won, and 0% at Lost. A stage change sets the new stage’s default probability, even if the old probability was edited manually; editing probability alone is retained until the next stage change. New deals created on the board use that column’s stage and probability. Moving or reordering a card persists immediately. A stage change creates a timeline/recent-activity entry; reordering within a stage does not.
-- **Activity:** A note, call, or email associated with a contact or deal, with a description, occurrence date/time, optional follow-up date, and completion state. Activities can be added, edited, and deleted. Show newest first in the relevant timeline. An open follow-up appears on the dashboard until completed; distinguish overdue from due today and upcoming.
+- **Deal:** Name, optional organization and main contact, stage, value in USD, probability, and expected or actual close date. Default probabilities are 10% at New, 25% at Qualified, 50% at Proposal, 75% at Negotiation, 100% at Won, and 0% at Lost. A stage change sets the new stage's default probability, even if the old probability was edited manually; editing probability alone is retained until the next stage change. New deals created on the board use that column's stage and probability. Moving or reordering a card persists immediately. A stage change creates a timeline and recent-activity entry; reordering within a stage does not.
+- **Activity:** A note, call, or email associated with a contact or deal, with a description, occurrence date/time, optional follow-up date, and completion state. Activities can be added, edited, and deleted. They appear newest first in the relevant timeline. An open follow-up appears on the dashboard until completed and is distinguished as overdue, due today, or upcoming.
 
-All records and changes persist in the local database across browser refreshes and app restarts. Confirm deletions and explain their effects before applying them. Deleting a deal deletes its activities and stage-change history. Provide a documented command to reset the database to sample data and documented manual backup/restore steps for the database file.
+All records and changes persist in the local database across browser refreshes and app restarts. Deletions require confirmation and explain their effects. Deleting a deal deletes its activities and stage-change history. The database can be reset to sample data with the documented command; manual database backup and restore instructions are documented.
 
-### Dashboard calculations
+## Dashboard calculations
 
 - Open pipeline value is the sum of deal values in New, Qualified, Proposal, and Negotiation. Expected revenue is the sum of `value × probability` for those deals.
-- Deals won in a month are deals in Won whose close date falls in that local calendar month; won revenue is the sum of their values. Show the current month in the headline figure.
+- Deals won in a month are deals in Won whose close date falls in that local calendar month; won revenue is the sum of their values. The headline figure shows the current month.
 - Stage bars show the sum of deal values currently assigned to each stage. The pipeline summary reflects current open deals; Won and Lost remain visible as closed stages, not part of the open forecast.
-- Follow-ups are incomplete activities with a follow-up date. Mark dates before today overdue, today due today, and later dates upcoming. Recent activity includes manual activities and automatic stage-change entries, newest first.
+- Follow-ups are incomplete activities with a follow-up date. Dates before today are overdue, today is due today, and later dates are upcoming. Recent activity includes manual activities and automatic stage-change entries, newest first.
+- Date calculations use the computer's local dates. The revenue chart covers the trailing 12 calendar months.
 
-### Scope and constraints
+## Design
 
-Support US dollars, light and dark modes, and desktop/laptop layouts. Add no new dependencies unless a plan makes the case for one. No sign-in, multi-user access, phone layout, automatic device-theme detection, AI, integrations, additional reports, tags, custom fields, editable stages, or import/export in the MVP. The app must run locally on macOS, Linux, and Windows with no internet required during use. Include realistic sample data across organizations, contact statuses, all deal stages, recent and historical close dates, and follow-ups due soon and overdue.
+Follow the Accountable brand guide in `.claude/skills/brand/SKILL.md`.
 
-## Design direction
+- Use Mockup 2, Northstar (`docs/mockups/02-northstar.html` and `docs/mockups/02-northstar.png`), as the visual direction for the dashboard and pipeline while preserving the behavior and brand constraints in this specification.
+- Use Instrument Sans for headings and body, Instrument Serif sparingly for accents, and JetBrains Mono for numbers and identifiers. Bundle fonts locally so the application works offline.
+- Keep theme colors in centralized tokens. Light mode uses the light page background (`#F0F4F5`), white rounded panels/cards without outlines, and Midnight ink (`#073B4C`). Dark mode uses the page background (`#04232E`), black rounded panels/cards without outlines, and Sea Mist ink (`#CDD8DB`). Use Sea Green (`#06D6A0`), Marigold (`#FFC145`), and Coral (`#F78C6B`) for adjacent chart series or stages, with Cerulean (`#118AB2`) and Raspberry (`#EF476F`) for further series. Darken Sea Green and Marigold for small text on light backgrounds and lighten them on dark backgrounds. Dark-mode text meets WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text.
+- Keep the presentation sharp, modern, and professional, especially on the dashboard. Avoid one-edge panel borders, top-only rules, and overused gradients. Use plain business English, short labels, no exclamation marks, and always include currency with money values.
 
-Follow the Accountable brand guide in `.claude/skills/brand/SKILL.md`:
+## Platform and boundaries
 
-- Use Mockup 2, Northstar (`docs/mockups/02-northstar.html` and `docs/mockups/02-northstar.png`), as the selected visual direction for the dashboard and pipeline. Treat it as the design reference while preserving the functional requirements and brand constraints in this specification.
+The product supports US dollars, light and dark modes, and desktop/laptop layouts. Google Chrome is the supported browser. The app runs locally on macOS, Linux, and Windows, with no internet required during use. It includes realistic sample data across organizations, contact statuses, all deal stages, recent and historical close dates, and follow-ups due soon and overdue.
 
-- Use Instrument Sans for headings and body, Instrument Serif sparingly for accents, and JetBrains Mono for numbers and identifiers. Bundle fonts locally for offline use.
-- Keep all theme colors in centralized tokens; do not scatter theme-specific overrides. Light mode uses the existing light page background (`#F0F4F5`), white rounded panels/cards without outlines, and Midnight ink (`#073B4C`) and must otherwise look unchanged. Dark mode uses a page background of `#04232E`, black rounded panels/cards without outlines, and Sea Mist ink (`#CDD8DB`). Use the same brand colors in both modes: Sea Green (`#06D6A0`), Marigold (`#FFC145`), and Coral (`#F78C6B`) for adjacent chart series or stages; add Cerulean (`#118AB2`) and Raspberry (`#EF476F`) for further series. Darken Sea Green and Marigold for small text on light backgrounds and lighten them on dark backgrounds. Dark-mode text must meet WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text.
-- Keep the presentation sharp, modern, professional, and visually striking on the dashboard. Avoid one-edge panel borders, top-only rules, and overused gradients. Use plain business English, short labels, no exclamation marks, and always include currency with money values.
+The frontend uses TypeScript, React, and Vite; the backend uses Kotlin, Spring Boot 4.2, and Spring Web MVC with Gradle Kotlin DSL. The frontend and backend communicate through a JSON REST API. Data is stored in a local H2 database file using Spring Data JPA, and sample data is seeded when the database is first created.
 
-## Technical design
+Root commands are `npm run dev` to start the app, `npm test` to run the full suite, and `npm run seed` to reset sample data. Tests use an isolated database and cover frontend behavior with Vitest, backend behavior with Kotlin unit tests, and browser flows in installed Google Chrome through Playwright Test (`@playwright/test`) in `e2e/`. Run instructions and manual database backup/restore steps are in `docs/STATUS.md`.
 
-Use the stack defined in `docs/TECH_STACK.md`: TypeScript, React, and Vite in `frontend/`; Kotlin with Spring Boot 4.2 and Spring Web MVC in `backend/`; Gradle with Kotlin DSL for backend dependency management; and a JSON REST API between frontend and backend. Persist data in a local H2 database file using Spring Data JPA, and seed sample data when the database is first created. Keep the application usable without external network access.
-
-Root commands: `npm run dev` starts the app, `npm test` runs the full test suite, and `npm run seed` resets sample data. Tests use an isolated database and cover frontend behavior with Vitest, backend behavior with Kotlin unit tests, and end-to-end flows in installed Google Chrome through Playwright Test (`@playwright/test`) in `e2e/`.
-
-## Acceptance
-
-The MVP is complete when a non-technical user can start it with the documented command, land on a populated dashboard, and use every section to create, search, sort, edit, and delete records under the rules above. Verify persistence after refresh and restart, reset and manual backup/restore instructions, contact status filtering and relationships, pipeline stage/probability/reordering behavior, timelines and follow-ups, and dashboard calculations. For theme support, verify the light-mode default and unchanged light appearance, the toggle across sections, and that the selected mode persists after reload; include an end-to-end test, run `npm run check`, and save dashboard and pipeline screenshots in both modes in `docs/changes/dark-mode/`. Finally, personally complete the end-to-end workflow in Chrome, inspect every screen, and confirm the browser console has no errors; passing automated tests alone is insufficient.
+Accountable currently does not include sign-in, multi-user access, a phone layout, automatic device-theme detection, AI, integrations, reports beyond the dashboard, tags, custom fields, editable stages, or import/export. These boundaries describe the product today, not future change proposals.

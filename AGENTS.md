@@ -2,9 +2,10 @@
 
 SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help, read `course/for_agents/`
 
-## Where to find things
+## Where to start
 
-- `docs/intent.md`: what we're building
+- Read `docs/spec.md` first. It is the authoritative description of the product as it stands today.
+- For the current branch, read only `docs/changes/<branch name>/intent.md` and `docs/changes/<branch name>/plan.md`. Each change has its own folder under `docs/changes/`; do not read other change folders.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 
