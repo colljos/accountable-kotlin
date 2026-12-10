@@ -40,19 +40,19 @@ No backend changes, automatic device-theme detection, phone layout, or new depen
 
 # Delivery Steps
 
-###   Step 1: Add shared theme control and persistence
+### ✓ Step 1: Add shared theme control and persistence
 The persistent navigation exposes a theme toggle whose preference is shared across every route and survives reloads.
 - Update `frontend/src/components/Layout.tsx` to initialize light mode by default and restore a saved preference from browser storage.
 - Apply the active theme at the document root so all routed content and portal-rendered dialogs receive it.
 - Add an accessible toggle control to the persistent navigation without changing route behavior.
 
-###   Step 2: Theme the interface through centralized tokens
+### ✓ Step 2: Theme the interface through centralized tokens
 The complete app renders in light and dark modes using centralized color tokens, with existing light colors preserved.
 - Update `frontend/src/styles.css` with light and dark token sets and theme-aware styling for shell, panels, controls, dialogs, tables, messages, and focus states.
 - Update `frontend/src/components/Charts.tsx`, `frontend/src/components/Badges.tsx`, and `frontend/src/lib/domain.ts` so charts and stage badges use theme-resolved tokens rather than scattered fixed colors.
 - Check normal and large text pairings against WCAG AA, including muted text and status colors.
 
-###   Step 3: Add theme tests and required evidence
+### ✓ Step 3: Add theme tests and required evidence
 Automated checks prove the theme default, switching, persistence, coverage, and required screenshots.
 - Add `frontend/src/components/Layout.test.tsx` for default, restored, and toggled preference behavior.
 - Add `e2e/dark-mode.spec.ts` for cross-page rendering, dialog coverage, and saved preference after reload.

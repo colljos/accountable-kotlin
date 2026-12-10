@@ -11,12 +11,12 @@ export interface StageInfo {
 
 // Brand order for side-by-side series: Sea Green, Marigold, Coral, then Cerulean. Closed stages use quieter tones.
 export const STAGES: StageInfo[] = [
-  { stage: 'NEW', label: 'New', defaultProbability: 10, open: true, color: '#06D6A0', tint: '#DDF7EF' },
-  { stage: 'QUALIFIED', label: 'Qualified', defaultProbability: 25, open: true, color: '#FFC145', tint: '#FFF1CD' },
-  { stage: 'PROPOSAL', label: 'Proposal', defaultProbability: 50, open: true, color: '#F78C6B', tint: '#FDE5DC' },
-  { stage: 'NEGOTIATION', label: 'Negotiation', defaultProbability: 75, open: true, color: '#118AB2', tint: '#DDF0F5' },
-  { stage: 'WON', label: 'Won', defaultProbability: 100, open: false, color: '#087A60', tint: '#E3F8F1' },
-  { stage: 'LOST', label: 'Lost', defaultProbability: 0, open: false, color: '#A9B2B4', tint: '#EEF1F2' },
+  { stage: 'NEW', label: 'New', defaultProbability: 10, open: true, color: 'var(--stage-new-color)', tint: 'var(--stage-new-tint)' },
+  { stage: 'QUALIFIED', label: 'Qualified', defaultProbability: 25, open: true, color: 'var(--stage-qualified-color)', tint: 'var(--stage-qualified-tint)' },
+  { stage: 'PROPOSAL', label: 'Proposal', defaultProbability: 50, open: true, color: 'var(--stage-proposal-color)', tint: 'var(--stage-proposal-tint)' },
+  { stage: 'NEGOTIATION', label: 'Negotiation', defaultProbability: 75, open: true, color: 'var(--stage-negotiation-color)', tint: 'var(--stage-negotiation-tint)' },
+  { stage: 'WON', label: 'Won', defaultProbability: 100, open: false, color: 'var(--stage-won-color)', tint: 'var(--stage-won-tint)' },
+  { stage: 'LOST', label: 'Lost', defaultProbability: 0, open: false, color: 'var(--stage-lost-color)', tint: 'var(--stage-lost-tint)' },
 ];
 
 export const STAGE_BY_KEY: Record<Stage, StageInfo> = Object.fromEntries(STAGES.map((info) => [info.stage, info])) as Record<

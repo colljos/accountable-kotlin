@@ -4,8 +4,8 @@ import { STAGE_BY_KEY, statusLabel } from '../lib/domain';
 export function StageBadge({ stage }: { stage: Stage }) {
   const info = STAGE_BY_KEY[stage];
   return (
-    <span className="badge" style={{ background: info.tint }}>
-      <i className="dot" style={{ background: info.color }} aria-hidden="true" />
+    <span className="badge" data-stage={stage}>
+      <i className="dot" aria-hidden="true" />
       {info.label}
     </span>
   );
