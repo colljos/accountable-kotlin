@@ -6,6 +6,7 @@
 - No logo or wordmark is specified. Use a simple text “Accountable” wordmark unless a proper brand asset is supplied; `assets/accountable.jpg` is not defined as a logo.
 - The reporting period and date basis are unspecified. This draft uses the computer’s local dates, the current calendar month for headline figures, and the trailing 12 calendar months for the revenue chart.
 - Requiredness of organization and main-contact links is unspecified. This draft treats them as optional, consistent with records remaining after links are cleared.
+- The brand guide does not specify every dark-theme semantic color or state. Define a complete set of theme tokens and verify text contrast for the chosen pairings against WCAG AA before release.
 
 ## Product and audience
 
@@ -16,6 +17,8 @@ Accountable is a local, single-user sales CRM for a salesperson at a small B2B b
 ### Navigation and screens
 
 Provide five main sections, in a persistent desktop navigation: Dashboard, Organizations, Contacts, Deals, and Pipeline. Each section must include useful loading, empty, and error states, and a way to open a record’s detail view.
+
+- **Theme:** Provide a light/dark toggle in the persistent navigation on every page. Light mode is the default, and the selected mode is remembered across reloads in browser storage. Apply the active mode across every section, including charts, dialogs, and messages. Light mode must retain its current appearance apart from the toggle; do not follow the device theme automatically.
 
 - **Dashboard:** Show won revenue, open pipeline value, weighted expected revenue, follow-ups, recent activity, and a sales funnel. Include a line chart of deals won and revenue won by month over the trailing 12 calendar months, a bar chart of deal value by stage, and a visual pipeline summary. Keep figures consistent with saved records and refresh them when data changes.
 - **Organizations:** Searchable, sortable table with add, edit, and delete actions. Detail view lists linked contacts and deals.
@@ -41,7 +44,7 @@ All records and changes persist in the local database across browser refreshes a
 
 ### Scope and constraints
 
-Support US dollars only, light mode only, and desktop/laptop layouts. No sign-in, multi-user access, phone layout, AI, integrations, additional reports, tags, custom fields, editable stages, or import/export in the MVP. The app must run locally on macOS, Linux, and Windows with no internet required during use. Include realistic sample data across organizations, contact statuses, all deal stages, recent and historical close dates, and follow-ups due soon and overdue.
+Support US dollars, light and dark modes, and desktop/laptop layouts. Add no new dependencies unless a plan makes the case for one. No sign-in, multi-user access, phone layout, automatic device-theme detection, AI, integrations, additional reports, tags, custom fields, editable stages, or import/export in the MVP. The app must run locally on macOS, Linux, and Windows with no internet required during use. Include realistic sample data across organizations, contact statuses, all deal stages, recent and historical close dates, and follow-ups due soon and overdue.
 
 ## Design direction
 
@@ -50,7 +53,7 @@ Follow the Accountable brand guide in `.claude/skills/brand/SKILL.md`:
 - Use Mockup 2, Northstar (`docs/mockups/02-northstar.html` and `docs/mockups/02-northstar.png`), as the selected visual direction for the dashboard and pipeline. Treat it as the design reference while preserving the functional requirements and brand constraints in this specification.
 
 - Use Instrument Sans for headings and body, Instrument Serif sparingly for accents, and JetBrains Mono for numbers and identifiers. Bundle fonts locally for offline use.
-- Use a light page background (`#F0F4F5`), white rounded panels/cards without outlines, and Midnight ink (`#073B4C`). Use Sea Green (`#06D6A0`), Marigold (`#FFC145`), and Coral (`#F78C6B`) for adjacent chart series or stages; add Cerulean (`#118AB2`) and Raspberry (`#EF476F`) for further series. Use appropriate darkened/lightened variants for readable text and preserve contrast.
+- Keep all theme colors in centralized tokens; do not scatter theme-specific overrides. Light mode uses the existing light page background (`#F0F4F5`), white rounded panels/cards without outlines, and Midnight ink (`#073B4C`) and must otherwise look unchanged. Dark mode uses a page background of `#04232E`, black rounded panels/cards without outlines, and Sea Mist ink (`#CDD8DB`). Use the same brand colors in both modes: Sea Green (`#06D6A0`), Marigold (`#FFC145`), and Coral (`#F78C6B`) for adjacent chart series or stages; add Cerulean (`#118AB2`) and Raspberry (`#EF476F`) for further series. Darken Sea Green and Marigold for small text on light backgrounds and lighten them on dark backgrounds. Dark-mode text must meet WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text.
 - Keep the presentation sharp, modern, professional, and visually striking on the dashboard. Avoid one-edge panel borders, top-only rules, and overused gradients. Use plain business English, short labels, no exclamation marks, and always include currency with money values.
 
 ## Technical design
@@ -61,4 +64,4 @@ Root commands: `npm run dev` starts the app, `npm test` runs the full test suite
 
 ## Acceptance
 
-The MVP is complete when a non-technical user can start it with the documented command, land on a populated dashboard, and use every section to create, search, sort, edit, and delete records under the rules above. Verify persistence after refresh and restart, reset and manual backup/restore instructions, contact status filtering and relationships, pipeline stage/probability/reordering behavior, timelines and follow-ups, and dashboard calculations. Finally, personally complete the end-to-end workflow in Chrome, inspect every screen, and confirm the browser console has no errors; passing automated tests alone is insufficient.
+The MVP is complete when a non-technical user can start it with the documented command, land on a populated dashboard, and use every section to create, search, sort, edit, and delete records under the rules above. Verify persistence after refresh and restart, reset and manual backup/restore instructions, contact status filtering and relationships, pipeline stage/probability/reordering behavior, timelines and follow-ups, and dashboard calculations. For theme support, verify the light-mode default and unchanged light appearance, the toggle across sections, and that the selected mode persists after reload; include an end-to-end test, run `npm run check`, and save dashboard and pipeline screenshots in both modes in `docs/changes/dark-mode/`. Finally, personally complete the end-to-end workflow in Chrome, inspect every screen, and confirm the browser console has no errors; passing automated tests alone is insufficient.
