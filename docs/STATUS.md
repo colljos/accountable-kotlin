@@ -2,6 +2,8 @@ The MVP implementation is in place against the Kotlin/Spring Boot plan, using Mo
 
 Dark mode is implemented with a persistent accessible toggle, centralized light and dark tokens, and unit and browser coverage for preferences, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 
+The deployment improvement guide now requires checking review findings against the final tree, including verifying exact deliverable paths and removing stale draft or runner metadata.
+
 ### Run and test
 
 - Prerequisites: Node.js 24 or later and JDK 25. Install dependencies with `npm install`.
