@@ -1,5 +1,7 @@
 The MVP implementation is in place against the Kotlin/Spring Boot plan, using Mockup 2, Northstar, as the dashboard and pipeline direction. Organizations, contacts, deals, activities, the dashboard, and the six-stage pipeline are implemented with local persistence. The full automated suite passes; the visual comparison to Northstar is complete, with Chrome screenshots at `docs/mockups/02-northstar-live-dashboard.png` and `docs/mockups/02-northstar-live-pipeline.png`. The final product-owner walkthrough and a manual backup/restore rehearsal remain part of acceptance.
 
+The dark-mode intent is documented in `docs/changes/dark-mode/intent.md`; implementation has not started.
+
 ### Run and test
 
 - Prerequisites: Node.js 24 or later and JDK 25. Install dependencies with `npm install`.
