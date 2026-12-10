@@ -6,7 +6,7 @@ The deployment improvement guide now requires checking review findings against t
 
 ### Documentation
 
-`docs/spec.md` is the authoritative description of the current product. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders.
+`docs/spec.md` is the authoritative description of the current product. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders. `docs/STANDARDS.md` defines coding standards and is referenced by the contributor and review guidance.
 
 ### Run and test
 
