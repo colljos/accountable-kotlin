@@ -12,7 +12,11 @@ export function StageBadge({ stage }: { stage: Stage }) {
 }
 
 export function StatusBadge({ status }: { status: ContactStatus }) {
-  return <span className={`badge status-${status.toLowerCase()}`}>{statusLabel(status)}</span>;
+  return (
+    <span className={`badge status-${status.toLowerCase()}`}>
+      {statusLabel(status)}
+    </span>
+  );
 }
 
 export function LateBadge() {
@@ -26,5 +30,9 @@ const FOLLOW_UP_LABELS: Record<FollowUpStatus, string> = {
 };
 
 export function FollowUpBadge({ status }: { status: FollowUpStatus }) {
-  return <span className={`badge follow-${status.toLowerCase().replace('_', '-')}`}>{FOLLOW_UP_LABELS[status]}</span>;
+  return (
+    <span className={`badge follow-${status.toLowerCase().replace('_', '-')}`}>
+      {FOLLOW_UP_LABELS[status]}
+    </span>
+  );
 }

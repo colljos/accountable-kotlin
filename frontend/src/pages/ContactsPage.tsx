@@ -13,7 +13,11 @@ import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { CONTACT_STATUSES, statusLabel } from '../lib/domain';
 
 const column = createColumnHelper<Contact>();
-const STATUS_ORDER: Record<ContactStatus, number> = { LEAD: 0, QUALIFIED: 1, CUSTOMER: 2 };
+const STATUS_ORDER: Record<ContactStatus, number> = {
+  LEAD: 0,
+  QUALIFIED: 1,
+  CUSTOMER: 2,
+};
 
 export function ContactsPage() {
   const contacts = useContacts();
@@ -31,14 +35,18 @@ export function ContactsPage() {
           </Link>
         ),
       }),
-      column.accessor((contact) => contact.organizationName ?? '', { id: 'organization', header: 'Organization' }),
+      column.accessor((contact) => contact.organizationName ?? '', {
+        id: 'organization',
+        header: 'Organization',
+      }),
       column.accessor('jobTitle', { header: 'Job title' }),
       column.accessor('email', { header: 'Email' }),
       column.accessor('phone', { header: 'Phone' }),
       column.accessor((contact) => statusLabel(contact.status), {
         id: 'status',
         header: 'Status',
-        sortingFn: (a, b) => STATUS_ORDER[a.original.status] - STATUS_ORDER[b.original.status],
+        sortingFn: (a, b) =>
+          STATUS_ORDER[a.original.status] - STATUS_ORDER[b.original.status],
         cell: ({ row }) => <StatusBadge status={row.original.status} />,
       }),
       column.display({
@@ -58,23 +66,38 @@ export function ContactsPage() {
   );
 
   const all = contacts.data ?? [];
-  const visible = status === 'ALL' ? all : all.filter((contact) => contact.status === status);
+  const visible =
+    status === 'ALL' ? all : all.filter((contact) => contact.status === status);
   const newButton = (
-    <button type="button" className="button" onClick={() => setDialog({ kind: 'new' })}>
+    <button
+      type="button"
+      className="button"
+      onClick={() => setDialog({ kind: 'new' })}
+    >
       ＋ New contact
     </button>
   );
 
   const statusFilter = (
     <div className="segmented" role="group" aria-label="Filter by status">
-      {[{ status: 'ALL' as const, label: 'All' }, ...CONTACT_STATUSES].map((item) => {
-        const count = item.status === 'ALL' ? all.length : all.filter((contact) => contact.status === item.status).length;
-        return (
-          <button key={item.status} type="button" aria-pressed={status === item.status} onClick={() => setStatus(item.status)}>
-            {item.label} <span className="segment-count">{count}</span>
-          </button>
-        );
-      })}
+      {[{ status: 'ALL' as const, label: 'All' }, ...CONTACT_STATUSES].map(
+        (item) => {
+          const count =
+            item.status === 'ALL'
+              ? all.length
+              : all.filter((contact) => contact.status === item.status).length;
+          return (
+            <button
+              key={item.status}
+              type="button"
+              aria-pressed={status === item.status}
+              onClick={() => setStatus(item.status)}
+            >
+              {item.label} <span className="segment-count">{count}</span>
+            </button>
+          );
+        },
+      )}
     </div>
   );
 
@@ -89,9 +112,16 @@ export function ContactsPage() {
       {contacts.isPending ? (
         <LoadingState label="Loading contacts" />
       ) : contacts.error ? (
-        <ErrorState error={contacts.error} onRetry={() => void contacts.refetch()} />
+        <ErrorState
+          error={contacts.error}
+          onRetry={() => void contacts.refetch()}
+        />
       ) : all.length === 0 ? (
-        <EmptyState title="No contacts yet" message="Add the people you sell to, starting with your leads." action={newButton} />
+        <EmptyState
+          title="No contacts yet"
+          message="Add the people you sell to, starting with your leads."
+          action={newButton}
+        />
       ) : (
         <DataTable
           data={visible}
@@ -104,8 +134,12 @@ export function ContactsPage() {
         />
       )}
       {dialog?.kind === 'new' && <ContactForm onClose={close} />}
-      {dialog?.kind === 'edit' && <ContactForm contact={dialog.record} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteContactDialog record={dialog.record} onClose={close} />}
+      {dialog?.kind === 'edit' && (
+        <ContactForm contact={dialog.record} onClose={close} />
+      )}
+      {dialog?.kind === 'delete' && (
+        <DeleteContactDialog record={dialog.record} onClose={close} />
+      )}
     </>
   );
 }

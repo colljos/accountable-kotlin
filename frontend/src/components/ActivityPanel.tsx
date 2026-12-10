@@ -12,12 +12,22 @@ interface ActivityPanelProps {
   subjectName: string;
 }
 
-type ActivityDialog = { kind: 'new' } | { kind: 'edit'; activity: Activity } | { kind: 'delete'; activity: Activity } | null;
+type ActivityDialog =
+  | { kind: 'new' }
+  | { kind: 'edit'; activity: Activity }
+  | { kind: 'delete'; activity: Activity }
+  | null;
 
 /** A contact's or deal's timeline, with logging, editing, completing and deleting activities. */
-export function ActivityPanel({ entries, subject, subjectName }: ActivityPanelProps) {
+export function ActivityPanel({
+  entries,
+  subject,
+  subjectName,
+}: ActivityPanelProps) {
   const [dialog, setDialog] = useState<ActivityDialog>(null);
-  const toggle = useSaveMutation((activity: Activity) => api.activities.setCompleted(activity.id, !activity.completed));
+  const toggle = useSaveMutation((activity: Activity) =>
+    api.activities.setCompleted(activity.id, !activity.completed),
+  );
   const close = () => setDialog(null);
 
   return (
@@ -27,7 +37,11 @@ export function ActivityPanel({ entries, subject, subjectName }: ActivityPanelPr
           <h2>Timeline</h2>
           <div className="hint">Newest first, including stage changes</div>
         </div>
-        <button type="button" className="button" onClick={() => setDialog({ kind: 'new' })}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => setDialog({ kind: 'new' })}
+        >
           ＋ Log activity
         </button>
       </div>
@@ -37,9 +51,24 @@ export function ActivityPanel({ entries, subject, subjectName }: ActivityPanelPr
         onDelete={(activity) => setDialog({ kind: 'delete', activity })}
         onToggleComplete={(activity) => toggle.mutate(activity)}
       />
-      {dialog?.kind === 'new' && <ActivityForm subject={subject} subjectName={subjectName} onClose={close} />}
-      {dialog?.kind === 'edit' && <ActivityForm activity={dialog.activity} subject={subject} subjectName={subjectName} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteActivityDialog record={dialog.activity} onClose={close} />}
+      {dialog?.kind === 'new' && (
+        <ActivityForm
+          subject={subject}
+          subjectName={subjectName}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === 'edit' && (
+        <ActivityForm
+          activity={dialog.activity}
+          subject={subject}
+          subjectName={subjectName}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === 'delete' && (
+        <DeleteActivityDialog record={dialog.activity} onClose={close} />
+      )}
     </section>
   );
 }

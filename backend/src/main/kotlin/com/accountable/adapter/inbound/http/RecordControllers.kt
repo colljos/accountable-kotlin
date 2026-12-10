@@ -112,7 +112,8 @@ class DealController(private val deals: DealUseCases) {
 
     @PostMapping
     fun create(@RequestBody request: DealRequest): ResponseEntity<DealDto> =
-        ResponseEntity.status(HttpStatus.CREATED).body(deals.create(request.toDomain(), request.probability).orThrow().toDto())
+        ResponseEntity.status(HttpStatus.CREATED)
+            .body(deals.create(request.toDomain(), request.probability).orThrow().toDto())
 
     @PutMapping("/{id}")
     fun update(@PathVariable id: Long, @RequestBody request: DealRequest): DealDto =

@@ -94,7 +94,8 @@
   --shadow-card: 0 4px 14px rgba(7, 59, 76, 0.08);
   --shadow-drag: 0 16px 36px rgba(7, 59, 76, 0.22);
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sans: 'Instrument Sans', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans:
+    'Instrument Sans', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   color-scheme: light;
 }

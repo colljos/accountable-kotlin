@@ -7,7 +7,12 @@ interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-export function PageHeader({ eyebrow, title, subtitle, actions }: PageHeaderProps) {
+export function PageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  actions,
+}: PageHeaderProps) {
   return (
     <header className="page-head">
       <div>

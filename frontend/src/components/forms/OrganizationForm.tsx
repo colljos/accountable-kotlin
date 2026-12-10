@@ -9,7 +9,11 @@ interface OrganizationFormProps {
   onSaved?: (organization: Organization) => void;
 }
 
-export function OrganizationForm({ organization, onClose, onSaved }: OrganizationFormProps) {
+export function OrganizationForm({
+  organization,
+  onClose,
+  onSaved,
+}: OrganizationFormProps) {
   const form = useFormState<OrganizationInput>({
     name: organization?.name ?? '',
     website: organization?.website ?? '',
@@ -17,7 +21,9 @@ export function OrganizationForm({ organization, onClose, onSaved }: Organizatio
     notes: organization?.notes ?? '',
   });
   const save = useSaveMutation((input: OrganizationInput) =>
-    organization ? api.organizations.update(organization.id, input) : api.organizations.create(input),
+    organization
+      ? api.organizations.update(organization.id, input)
+      : api.organizations.create(input),
   );
 
   const submit = () => {
@@ -44,11 +50,21 @@ export function OrganizationForm({ organization, onClose, onSaved }: Organizatio
     >
       <Field label="Name" error={form.errors.name}>
         {(props) => (
-          <input {...props} autoFocus value={form.values.name} onChange={(event) => form.setField('name', event.target.value)} />
+          <input
+            {...props}
+            value={form.values.name}
+            onChange={(event) => form.setField('name', event.target.value)}
+          />
         )}
       </Field>
       <Field label="Industry" error={form.errors.industry}>
-        {(props) => <input {...props} value={form.values.industry} onChange={(event) => form.setField('industry', event.target.value)} />}
+        {(props) => (
+          <input
+            {...props}
+            value={form.values.industry}
+            onChange={(event) => form.setField('industry', event.target.value)}
+          />
+        )}
       </Field>
       <Field label="Website" error={form.errors.website}>
         {(props) => (
@@ -62,7 +78,12 @@ export function OrganizationForm({ organization, onClose, onSaved }: Organizatio
       </Field>
       <Field label="Notes" error={form.errors.notes}>
         {(props) => (
-          <textarea {...props} rows={4} value={form.values.notes} onChange={(event) => form.setField('notes', event.target.value)} />
+          <textarea
+            {...props}
+            rows={4}
+            value={form.values.notes}
+            onChange={(event) => form.setField('notes', event.target.value)}
+          />
         )}
       </Field>
     </FormModal>

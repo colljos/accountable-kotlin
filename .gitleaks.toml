@@ -1,0 +1,8 @@
+title = "Accountable gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore the local git-ignored .env file"
+paths = ['''(^|/)\.env$''']

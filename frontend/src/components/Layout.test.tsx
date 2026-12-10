@@ -26,9 +26,14 @@ describe('Layout theme preference', () => {
   it('defaults to light mode when no preference is stored', async () => {
     renderLayout();
 
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     expect(screen.getByText('Dashboard route')).toBeInTheDocument();
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
+    );
   });
 
   it('restores a saved dark preference', async () => {
@@ -36,8 +41,13 @@ describe('Layout theme preference', () => {
 
     renderLayout();
 
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark'),
+    );
   });
 
   it('toggles the theme and stores the selected preference', async () => {
@@ -49,12 +59,16 @@ describe('Layout theme preference', () => {
 
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark'),
+    );
 
     await user.click(toggle);
 
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
+    );
   });
 });

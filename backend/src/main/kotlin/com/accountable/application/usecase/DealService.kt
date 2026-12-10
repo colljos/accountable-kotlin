@@ -63,7 +63,14 @@ class DealService(
             } else {
                 val moved = deal.copy(stage = existing.stage).withStage(deal.stage)
                 val position = PipelineOrdering.nextPosition(deals.findAll(), deal.stage)
-                stageChanges.save(StageChange(dealId = id, fromStage = existing.stage, toStage = deal.stage, occurredAt = calendar.now()))
+                stageChanges.save(
+                    StageChange(
+                        dealId = id,
+                        fromStage = existing.stage,
+                        toStage = deal.stage,
+                        occurredAt = calendar.now(),
+                    ),
+                )
                 deals.save(moved.copy(id = id, position = position))
             }
         }

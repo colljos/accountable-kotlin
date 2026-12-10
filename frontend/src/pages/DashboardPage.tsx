@@ -7,13 +7,29 @@ import { StageBarChart, WinsLineChart } from '../components/Charts';
 import { DealForm } from '../components/forms/DealForm';
 import { PageHeader } from '../components/PageHeader';
 import { ErrorState, LoadingState } from '../components/StateViews';
-import { activityTypeLabel, plural, STAGE_BY_KEY, stageLabel } from '../lib/domain';
-import { describeFollowUp, formatLongDate, formatMonth, formatRelative, formatUsd } from '../lib/format';
+import {
+  activityTypeLabel,
+  plural,
+  STAGE_BY_KEY,
+  stageLabel,
+} from '../lib/domain';
+import {
+  describeFollowUp,
+  formatLongDate,
+  formatMonth,
+  formatRelative,
+  formatUsd,
+} from '../lib/format';
 
-const FOLLOW_UP_ICONS = { OVERDUE: '!', DUE_TODAY: '◷', UPCOMING: '↗' } as const;
+const FOLLOW_UP_ICONS = {
+  OVERDUE: '!',
+  DUE_TODAY: '◷',
+  UPCOMING: '↗',
+} as const;
 const MAX_FOLLOW_UPS = 6;
 
-const subjectPath = (type: 'CONTACT' | 'DEAL', id: number) => (type === 'CONTACT' ? `/contacts/${id}` : `/deals/${id}`);
+const subjectPath = (type: 'CONTACT' | 'DEAL', id: number) =>
+  type === 'CONTACT' ? `/contacts/${id}` : `/deals/${id}`;
 
 const initials = (name: string) =>
   name
@@ -28,17 +44,36 @@ function monthComparison(dashboard: Dashboard): string {
   if (!previous) return '';
   const previousName = formatMonth(previous.month);
   if (previous.revenueUsd === 0) return `None won in ${previousName}`;
-  const change = Math.round(((dashboard.wonThisMonth.revenueUsd - previous.revenueUsd) / previous.revenueUsd) * 100);
+  const change = Math.round(
+    ((dashboard.wonThisMonth.revenueUsd - previous.revenueUsd) /
+      previous.revenueUsd) *
+      100,
+  );
   if (change === 0) return `Level with ${previousName}`;
   return `${change > 0 ? '↑' : '↓'} ${Math.abs(change)}% from ${previousName}`;
 }
 
 const currentMonthLabel = (today: string) =>
-  new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`));
+  new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${today}T00:00:00Z`));
 
-function FollowUpItem({ followUp, today, onDone, busy }: { followUp: FollowUp; today: string; onDone: () => void; busy: boolean }) {
+function FollowUpItem({
+  followUp,
+  today,
+  onDone,
+  busy,
+}: {
+  followUp: FollowUp;
+  today: string;
+  onDone: () => void;
+  busy: boolean;
+}) {
   const { activity, status, subjectType, subjectName } = followUp;
-  const subjectId = (subjectType === 'CONTACT' ? activity.contactId : activity.dealId) ?? 0;
+  const subjectId =
+    (subjectType === 'CONTACT' ? activity.contactId : activity.dealId) ?? 0;
   return (
     <li className={`follow follow-${status.toLowerCase().replace('_', '-')}`}>
       <span className="follow-icon" aria-hidden="true">
@@ -47,11 +82,20 @@ function FollowUpItem({ followUp, today, onDone, busy }: { followUp: FollowUp; t
       <div className="follow-body">
         <strong>{activity.description}</strong>
         <span>
-          <Link to={subjectPath(subjectType, subjectId)}>{subjectName}</Link> · {activityTypeLabel(activity.type)}
+          <Link to={subjectPath(subjectType, subjectId)}>{subjectName}</Link> ·{' '}
+          {activityTypeLabel(activity.type)}
         </span>
-        <time dateTime={activity.followUpDate ?? undefined}>{describeFollowUp(activity.followUpDate ?? today, today)}</time>
+        <time dateTime={activity.followUpDate ?? undefined}>
+          {describeFollowUp(activity.followUpDate ?? today, today)}
+        </time>
       </div>
-      <button type="button" className="link-button" aria-label={`Mark done: ${activity.description}`} onClick={onDone} disabled={busy}>
+      <button
+        type="button"
+        className="link-button"
+        aria-label={`Mark done: ${activity.description}`}
+        onClick={onDone}
+        disabled={busy}
+      >
         Done
       </button>
     </li>
@@ -60,8 +104,11 @@ function FollowUpItem({ followUp, today, onDone, busy }: { followUp: FollowUp; t
 
 function RecentItem({ item }: { item: RecentActivity }) {
   const { entry, subjectType, subjectId, subjectName, dealValueUsd } = item;
-  const link = <Link to={subjectPath(subjectType, subjectId)}>{subjectName}</Link>;
-  const isStageChange = entry.kind === 'STAGE_CHANGE' && entry.toStage && entry.fromStage;
+  const link = (
+    <Link to={subjectPath(subjectType, subjectId)}>{subjectName}</Link>
+  );
+  const isStageChange =
+    entry.kind === 'STAGE_CHANGE' && entry.toStage && entry.fromStage;
   return (
     <li className="activity">
       <span className="avatar" aria-hidden="true">
@@ -70,11 +117,17 @@ function RecentItem({ item }: { item: RecentActivity }) {
       <div>
         {isStageChange ? (
           <strong>
-            {link} {entry.toStage === 'WON' ? 'marked Won' : entry.toStage === 'LOST' ? 'marked Lost' : `moved to ${stageLabel(entry.toStage!)}`}
+            {link}{' '}
+            {entry.toStage === 'WON'
+              ? 'marked Won'
+              : entry.toStage === 'LOST'
+                ? 'marked Lost'
+                : `moved to ${stageLabel(entry.toStage!)}`}
           </strong>
         ) : (
           <strong>
-            {activityTypeLabel(entry.activity!.type)} logged {subjectType === 'CONTACT' ? 'with' : 'on'} {link}
+            {activityTypeLabel(entry.activity!.type)} logged{' '}
+            {subjectType === 'CONTACT' ? 'with' : 'on'} {link}
           </strong>
         )}
         <small>
@@ -83,7 +136,9 @@ function RecentItem({ item }: { item: RecentActivity }) {
             : entry.description}
         </small>
       </div>
-      <time dateTime={entry.occurredAt}>{formatRelative(entry.occurredAt)}</time>
+      <time dateTime={entry.occurredAt}>
+        {formatRelative(entry.occurredAt)}
+      </time>
     </li>
   );
 }
@@ -91,14 +146,25 @@ function RecentItem({ item }: { item: RecentActivity }) {
 export function DashboardPage() {
   const dashboard = useDashboard();
   const [creatingDeal, setCreatingDeal] = useState(false);
-  const complete = useSaveMutation((activityId: number) => api.activities.setCompleted(activityId, true));
+  const complete = useSaveMutation((activityId: number) =>
+    api.activities.setCompleted(activityId, true),
+  );
 
-  if (dashboard.isPending) return <LoadingState label="Loading the dashboard" />;
-  if (dashboard.error) return <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />;
+  if (dashboard.isPending)
+    return <LoadingState label="Loading the dashboard" />;
+  if (dashboard.error)
+    return (
+      <ErrorState
+        error={dashboard.error}
+        onRetry={() => void dashboard.refetch()}
+      />
+    );
 
   const data = dashboard.data;
   const { followUpCounts, openPipeline, wonThisMonth } = data;
-  const openStages = data.stageTotals.filter((total) => STAGE_BY_KEY[total.stage].open);
+  const openStages = data.stageTotals.filter(
+    (total) => STAGE_BY_KEY[total.stage].open,
+  );
 
   return (
     <>
@@ -110,7 +176,11 @@ export function DashboardPage() {
             <time className="current-period" dateTime={wonThisMonth.month}>
               {currentMonthLabel(data.today)}
             </time>
-            <button type="button" className="button" onClick={() => setCreatingDeal(true)}>
+            <button
+              type="button"
+              className="button"
+              onClick={() => setCreatingDeal(true)}
+            >
               ＋ New deal
             </button>
           </>
@@ -125,9 +195,14 @@ export function DashboardPage() {
             <span>{monthComparison(data)}</span>
           </div>
           <p className="hero-accent">
-            {wonThisMonth.dealsWon === 0 ? 'No deals closed yet this month.' : `${plural(wonThisMonth.dealsWon, 'deal')} closed this month.`}
+            {wonThisMonth.dealsWon === 0
+              ? 'No deals closed yet this month.'
+              : `${plural(wonThisMonth.dealsWon, 'deal')} closed this month.`}
           </p>
-          <p>Expected revenue from open deals: {formatUsd(openPipeline.expectedRevenueUsd)}</p>
+          <p>
+            Expected revenue from open deals:{' '}
+            {formatUsd(openPipeline.expectedRevenueUsd)}
+          </p>
         </div>
         <div>
           <WinsLineChart months={data.monthlyWins} />
@@ -151,7 +226,9 @@ export function DashboardPage() {
             <div className="kpi-value" data-testid="open-pipeline">
               {formatUsd(openPipeline.valueUsd)}
             </div>
-            <div className="kpi-note muted">{plural(openPipeline.dealCount, 'open deal')}</div>
+            <div className="kpi-note muted">
+              {plural(openPipeline.dealCount, 'open deal')}
+            </div>
           </div>
           <span className="kpi-mark" aria-hidden="true">
             ▦
@@ -163,7 +240,9 @@ export function DashboardPage() {
             <div className="kpi-value" data-testid="expected-revenue">
               {formatUsd(openPipeline.expectedRevenueUsd)}
             </div>
-            <div className="kpi-note muted">Value × probability of open deals</div>
+            <div className="kpi-note muted">
+              Value × probability of open deals
+            </div>
           </div>
           <span className="kpi-mark" aria-hidden="true">
             ◉
@@ -176,7 +255,8 @@ export function DashboardPage() {
               {followUpCounts.open} <small>open</small>
             </div>
             <div className="kpi-note">
-              <span className="late">{followUpCounts.overdue} overdue</span> · {followUpCounts.dueToday} today
+              <span className="late">{followUpCounts.overdue} overdue</span> ·{' '}
+              {followUpCounts.dueToday} today
             </div>
           </div>
           <span className="kpi-mark" aria-hidden="true">
@@ -189,7 +269,9 @@ export function DashboardPage() {
             <div className="kpi-value" data-testid="won-this-month">
               {formatUsd(wonThisMonth.revenueUsd)}
             </div>
-            <div className="kpi-note">{plural(wonThisMonth.dealsWon, 'closed deal')}</div>
+            <div className="kpi-note">
+              {plural(wonThisMonth.dealsWon, 'closed deal')}
+            </div>
           </div>
           <span className="kpi-mark" aria-hidden="true">
             ↗
@@ -217,7 +299,9 @@ export function DashboardPage() {
             <span className="pill">{plural(followUpCounts.open, 'task')}</span>
           </div>
           {data.followUps.length === 0 ? (
-            <p className="muted list-empty">No open follow-ups. Add a follow-up date when you log an activity.</p>
+            <p className="muted list-empty">
+              No open follow-ups. Add a follow-up date when you log an activity.
+            </p>
           ) : (
             <>
               <ul className="followups" aria-label="Follow-ups">
@@ -232,7 +316,13 @@ export function DashboardPage() {
                 ))}
               </ul>
               {data.followUps.length > MAX_FOLLOW_UPS && (
-                <p className="hint more">{plural(data.followUps.length - MAX_FOLLOW_UPS, 'more follow-up')} later on</p>
+                <p className="hint more">
+                  {plural(
+                    data.followUps.length - MAX_FOLLOW_UPS,
+                    'more follow-up',
+                  )}{' '}
+                  later on
+                </p>
               )}
             </>
           )}
@@ -244,7 +334,9 @@ export function DashboardPage() {
           <div className="panel-head">
             <div>
               <h3>Pipeline at a glance</h3>
-              <div className="hint">Open value · {formatUsd(openPipeline.valueUsd)}</div>
+              <div className="hint">
+                Open value · {formatUsd(openPipeline.valueUsd)}
+              </div>
             </div>
             <Link className="pill" to="/pipeline">
               Expected {formatUsd(openPipeline.expectedRevenueUsd)}
@@ -268,21 +360,30 @@ export function DashboardPage() {
               );
             })}
           </ol>
-          <p className="funnel-closed">Closed deals are not part of the open forecast.</p>
+          <p className="funnel-closed">
+            Closed deals are not part of the open forecast.
+          </p>
         </article>
         <article className="panel">
           <div className="panel-head">
             <div>
               <h3>Recent activity</h3>
-              <div className="hint">The latest activities and stage changes</div>
+              <div className="hint">
+                The latest activities and stage changes
+              </div>
             </div>
           </div>
           {data.recentActivity.length === 0 ? (
-            <p className="muted list-empty">Nothing yet. Activities and stage changes appear here.</p>
+            <p className="muted list-empty">
+              Nothing yet. Activities and stage changes appear here.
+            </p>
           ) : (
             <ul className="activity-list" aria-label="Recent activity">
               {data.recentActivity.map((item) => (
-                <RecentItem key={`${item.entry.kind}-${item.entry.id}`} item={item} />
+                <RecentItem
+                  key={`${item.entry.kind}-${item.entry.id}`}
+                  item={item}
+                />
               ))}
             </ul>
           )}

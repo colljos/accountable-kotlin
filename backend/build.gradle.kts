@@ -5,6 +5,25 @@ plugins {
     kotlin("plugin.serialization") version "2.4.21"
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
+    id("io.github.hexay.ktrs.ktlint") version "0.5.3"
+    id("dev.detekt") version "2.0.0-alpha.7"
+}
+
+detekt {
+    config.setFrom(files("$projectDir/detekt.yml"))
+    buildUponDefaultConfig = true
+}
+
+configurations.named("detekt") {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin") {
+            useVersion("2.4.10")
+        }
+    }
+}
+
+ktlint {
+    version.set("1.8.0")
 }
 
 group = "com.accountable"
@@ -52,6 +71,16 @@ tasks.withType<Test> {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
+}
+
+tasks.register("check-quick") {
+    group = "verification"
+    description = "Runs backend formatting and static analysis without tests."
+    dependsOn("ktlintCheck", "detekt")
+}
+
+tasks.named("check") {
+    dependsOn("check-quick")
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {

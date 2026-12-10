@@ -9,7 +9,10 @@ import {
 } from '@tanstack/react-table';
 import { useState, type ReactNode } from 'react';
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+const collator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: 'base',
+});
 
 interface DataTableProps<T> {
   data: T[];
@@ -82,18 +85,40 @@ export function DataTable<T>({
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 const sorted = header.column.getIsSorted();
-                const label = flexRender(header.column.columnDef.header, header.getContext());
+                const label = flexRender(
+                  header.column.columnDef.header,
+                  header.getContext(),
+                );
                 return (
                   <th
                     key={header.id}
-                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                    className={(header.column.columnDef.meta as { className?: string } | undefined)?.className}
+                    aria-sort={
+                      sorted === 'asc'
+                        ? 'ascending'
+                        : sorted === 'desc'
+                          ? 'descending'
+                          : undefined
+                    }
+                    className={
+                      (
+                        header.column.columnDef.meta as
+                          { className?: string } | undefined
+                      )?.className
+                    }
                   >
                     {header.column.getCanSort() ? (
-                      <button type="button" className="sort-button" onClick={header.column.getToggleSortingHandler()}>
+                      <button
+                        type="button"
+                        className="sort-button"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
                         {label}
                         <span className="sort-icon" aria-hidden="true">
-                          {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '↕'}
+                          {sorted === 'asc'
+                            ? '▲'
+                            : sorted === 'desc'
+                              ? '▼'
+                              : '↕'}
                         </span>
                       </button>
                     ) : (
@@ -116,7 +141,15 @@ export function DataTable<T>({
             rows.map((row) => (
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className={(cell.column.columnDef.meta as { className?: string } | undefined)?.className}>
+                  <td
+                    key={cell.id}
+                    className={
+                      (
+                        cell.column.columnDef.meta as
+                          { className?: string } | undefined
+                      )?.className
+                    }
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

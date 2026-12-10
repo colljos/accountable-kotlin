@@ -1,6 +1,10 @@
 import type { FollowUpStatus } from '../api/types';
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
 const usdCompact = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -31,18 +35,27 @@ export function parseLocalDateTime(isoDateTime: string): Date {
   return date;
 }
 
-export const toIsoDate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+export const toIsoDate = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 export const todayIso = (now: Date = new Date()) => toIsoDate(now);
 
 /** The current local time in the format a datetime-local input uses, for example 2026-12-09T15:04. */
-export const nowLocalInput = (now: Date = new Date()) => `${toIsoDate(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+export const nowLocalInput = (now: Date = new Date()) =>
+  `${toIsoDate(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
 export const formatDate = (isoDate: string) =>
-  parseLocalDate(isoDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  parseLocalDate(isoDate).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
 export const formatShortDate = (isoDate: string) =>
-  parseLocalDate(isoDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  parseLocalDate(isoDate).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
 
 export const formatDateTime = (isoDateTime: string) =>
   parseLocalDateTime(isoDateTime).toLocaleString('en-US', {
@@ -55,20 +68,31 @@ export const formatDateTime = (isoDateTime: string) =>
 
 export const formatMonth = (yearMonth: string) => {
   const [year, month] = yearMonth.split('-').map(Number);
-  return new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'short' });
+  return new Date(year, month - 1, 1).toLocaleDateString('en-US', {
+    month: 'short',
+  });
 };
 
 export const formatLongDate = (isoDate: string) =>
-  parseLocalDate(isoDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  parseLocalDate(isoDate).toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
 /** How long ago something happened, in short words: 5 min ago, 3h ago, Yesterday, or the date. */
-export function formatRelative(isoDateTime: string, now: Date = new Date()): string {
+export function formatRelative(
+  isoDateTime: string,
+  now: Date = new Date(),
+): string {
   const then = parseLocalDateTime(isoDateTime);
   const minutes = Math.round((now.getTime() - then.getTime()) / 60_000);
   if (minutes < 0) return formatShortDate(isoDateTime.slice(0, 10));
   if (minutes < 1) return 'Just now';
   if (minutes < 60) return `${minutes} min ago`;
-  if (toIsoDate(then) === toIsoDate(now)) return `${Math.floor(minutes / 60)}h ago`;
+  if (toIsoDate(then) === toIsoDate(now))
+    return `${Math.floor(minutes / 60)}h ago`;
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (toIsoDate(then) === toIsoDate(yesterday)) return 'Yesterday';
@@ -76,7 +100,10 @@ export function formatRelative(isoDateTime: string, now: Date = new Date()): str
 }
 
 /** The same rule the backend uses: before today is overdue, today is due today, later is upcoming. */
-export function followUpStatus(followUpDate: string, today: string): FollowUpStatus {
+export function followUpStatus(
+  followUpDate: string,
+  today: string,
+): FollowUpStatus {
   if (followUpDate < today) return 'OVERDUE';
   if (followUpDate === today) return 'DUE_TODAY';
   return 'UPCOMING';
@@ -85,8 +112,12 @@ export function followUpStatus(followUpDate: string, today: string): FollowUpSta
 export function describeFollowUp(followUpDate: string, today: string): string {
   const status = followUpStatus(followUpDate, today);
   if (status === 'DUE_TODAY') return 'Due today';
-  const days = Math.round((parseLocalDate(followUpDate).getTime() - parseLocalDate(today).getTime()) / 86_400_000);
-  if (status === 'OVERDUE') return days === -1 ? '1 day late' : `${-days} days late`;
+  const days = Math.round(
+    (parseLocalDate(followUpDate).getTime() - parseLocalDate(today).getTime()) /
+      86_400_000,
+  );
+  if (status === 'OVERDUE')
+    return days === -1 ? '1 day late' : `${-days} days late`;
   if (days === 1) return 'Tomorrow';
   return `Due ${formatShortDate(followUpDate)}`;
 }

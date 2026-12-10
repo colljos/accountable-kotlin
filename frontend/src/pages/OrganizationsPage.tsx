@@ -22,15 +22,24 @@ export function OrganizationsPage() {
       column.accessor('name', {
         header: 'Name',
         cell: ({ row }) => (
-          <Link className="record-link" to={`/organizations/${row.original.id}`}>
+          <Link
+            className="record-link"
+            to={`/organizations/${row.original.id}`}
+          >
             {row.original.name}
           </Link>
         ),
       }),
       column.accessor('industry', { header: 'Industry' }),
       column.accessor('website', { header: 'Website' }),
-      column.accessor('contactCount', { header: 'Contacts', meta: { className: 'numeric' } }),
-      column.accessor('dealCount', { header: 'Deals', meta: { className: 'numeric' } }),
+      column.accessor('contactCount', {
+        header: 'Contacts',
+        meta: { className: 'numeric' },
+      }),
+      column.accessor('dealCount', {
+        header: 'Deals',
+        meta: { className: 'numeric' },
+      }),
       column.display({
         id: 'actions',
         header: () => <span className="sr-only">Actions</span>,
@@ -48,20 +57,36 @@ export function OrganizationsPage() {
   );
 
   const newButton = (
-    <button type="button" className="button" onClick={() => setDialog({ kind: 'new' })}>
+    <button
+      type="button"
+      className="button"
+      onClick={() => setDialog({ kind: 'new' })}
+    >
       ＋ New organization
     </button>
   );
 
   return (
     <>
-      <PageHeader eyebrow="Sales workspace" title="Organizations" subtitle="The companies you do business with." actions={newButton} />
+      <PageHeader
+        eyebrow="Sales workspace"
+        title="Organizations"
+        subtitle="The companies you do business with."
+        actions={newButton}
+      />
       {organizations.isPending ? (
         <LoadingState label="Loading organizations" />
       ) : organizations.error ? (
-        <ErrorState error={organizations.error} onRetry={() => void organizations.refetch()} />
+        <ErrorState
+          error={organizations.error}
+          onRetry={() => void organizations.refetch()}
+        />
       ) : organizations.data.length === 0 ? (
-        <EmptyState title="No organizations yet" message="Add the companies you sell to." action={newButton} />
+        <EmptyState
+          title="No organizations yet"
+          message="Add the companies you sell to."
+          action={newButton}
+        />
       ) : (
         <DataTable
           data={organizations.data}
@@ -73,8 +98,12 @@ export function OrganizationsPage() {
         />
       )}
       {dialog?.kind === 'new' && <OrganizationForm onClose={close} />}
-      {dialog?.kind === 'edit' && <OrganizationForm organization={dialog.record} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteOrganizationDialog record={dialog.record} onClose={close} />}
+      {dialog?.kind === 'edit' && (
+        <OrganizationForm organization={dialog.record} onClose={close} />
+      )}
+      {dialog?.kind === 'delete' && (
+        <DeleteOrganizationDialog record={dialog.record} onClose={close} />
+      )}
     </>
   );
 }

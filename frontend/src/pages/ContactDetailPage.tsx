@@ -21,28 +21,46 @@ export function ContactDetailPage() {
 
   if (contact.isPending) return <LoadingState label="Loading contact" />;
   if (contact.error) {
-    return <ErrorState error={contact.error} onRetry={() => void contact.refetch()} backTo={{ to: '/contacts', label: 'Back to contacts' }} />;
+    return (
+      <ErrorState
+        error={contact.error}
+        onRetry={() => void contact.refetch()}
+        backTo={{ to: '/contacts', label: 'Back to contacts' }}
+      />
+    );
   }
 
   const { contact: record, deals, timeline } = contact.data;
-  const subtitle = [record.jobTitle, record.organizationName].filter(Boolean).join(' at ');
+  const subtitle = [record.jobTitle, record.organizationName]
+    .filter(Boolean)
+    .join(' at ');
 
   return (
     <>
       <PageHeader
         eyebrow={
           <>
-            <Link to="/contacts">Contacts</Link> <StatusBadge status={record.status} />
+            <Link to="/contacts">Contacts</Link>{' '}
+            <StatusBadge status={record.status} />
           </>
         }
         title={record.name}
         subtitle={subtitle || 'No job title or organization recorded'}
         actions={
           <>
-            <button type="button" className="button secondary" onClick={() => setDialog('edit')}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setDialog('edit')}
+            >
               Edit
             </button>
-            <button type="button" className="button secondary danger-text" aria-label={`Delete ${record.name}`} onClick={() => setDialog('delete')}>
+            <button
+              type="button"
+              className="button secondary danger-text"
+              aria-label={`Delete ${record.name}`}
+              onClick={() => setDialog('delete')}
+            >
               Delete
             </button>
           </>
@@ -58,38 +76,73 @@ export function ContactDetailPage() {
               <dt>Organization</dt>
               <dd>
                 {record.organizationId ? (
-                  <Link to={`/organizations/${record.organizationId}`}>{record.organizationName}</Link>
+                  <Link to={`/organizations/${record.organizationId}`}>
+                    {record.organizationName}
+                  </Link>
                 ) : (
                   <span className="muted">No organization</span>
                 )}
               </dd>
               <dt>Email</dt>
-              <dd>{record.email ? <a href={`mailto:${record.email}`}>{record.email}</a> : <span className="muted">Not recorded</span>}</dd>
+              <dd>
+                {record.email ? (
+                  <a href={`mailto:${record.email}`}>{record.email}</a>
+                ) : (
+                  <span className="muted">Not recorded</span>
+                )}
+              </dd>
               <dt>Phone</dt>
-              <dd>{record.phone || <span className="muted">Not recorded</span>}</dd>
+              <dd>
+                {record.phone || <span className="muted">Not recorded</span>}
+              </dd>
               <dt>Job title</dt>
-              <dd>{record.jobTitle || <span className="muted">Not recorded</span>}</dd>
+              <dd>
+                {record.jobTitle || <span className="muted">Not recorded</span>}
+              </dd>
             </dl>
           </section>
           <section className="panel">
             <div className="panel-head">
               <div>
                 <h2>Deals</h2>
-                <div className="hint">Where {record.name} is the main contact</div>
+                <div className="hint">
+                  Where {record.name} is the main contact
+                </div>
               </div>
-              <button type="button" className="button secondary" onClick={() => setDialog('deal')}>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => setDialog('deal')}
+              >
                 ＋ Add deal
               </button>
             </div>
-            <DealList deals={deals} emptyMessage="Not the main contact on any deal." />
+            <DealList
+              deals={deals}
+              emptyMessage="Not the main contact on any deal."
+            />
           </section>
         </div>
-        <ActivityPanel entries={timeline} subject={{ contactId: record.id }} subjectName={record.name} />
+        <ActivityPanel
+          entries={timeline}
+          subject={{ contactId: record.id }}
+          subjectName={record.name}
+        />
       </div>
       {dialog === 'edit' && <ContactForm contact={record} onClose={close} />}
-      {dialog === 'delete' && <DeleteContactDialog record={record} onClose={close} onDeleted={() => navigate('/contacts')} />}
+      {dialog === 'delete' && (
+        <DeleteContactDialog
+          record={record}
+          onClose={close}
+          onDeleted={() => navigate('/contacts')}
+        />
+      )}
       {dialog === 'deal' && (
-        <DealForm defaultOrganizationId={record.organizationId} defaultMainContactId={record.id} onClose={close} />
+        <DealForm
+          defaultOrganizationId={record.organizationId}
+          defaultMainContactId={record.id}
+          onClose={close}
+        />
       )}
     </>
   );

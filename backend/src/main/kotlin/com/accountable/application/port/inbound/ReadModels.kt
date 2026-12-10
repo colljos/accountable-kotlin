@@ -15,7 +15,11 @@ import kotlinx.datetime.LocalDate
 
 data class OrganizationSummary(val organization: Organization, val contactCount: Int, val dealCount: Int)
 
-data class OrganizationDetail(val organization: Organization, val contacts: List<ContactSummary>, val deals: List<DealSummary>)
+data class OrganizationDetail(
+    val organization: Organization,
+    val contacts: List<ContactSummary>,
+    val deals: List<DealSummary>,
+)
 
 data class OrganizationDeletion(val unlinkedContacts: Int, val unlinkedDeals: Int)
 
@@ -30,7 +34,12 @@ data class ContactDetail(
 
 data class ContactDeletion(val deletedActivities: Int)
 
-data class DealSummary(val deal: Deal, val organizationName: String?, val mainContactName: String?, val overdue: Boolean)
+data class DealSummary(
+    val deal: Deal,
+    val organizationName: String?,
+    val mainContactName: String?,
+    val overdue: Boolean,
+)
 
 data class DealDetail(
     val summary: DealSummary,
@@ -47,7 +56,12 @@ data class PipelineBoard(val columns: List<PipelineColumn>, val open: PipelineTo
 
 enum class SubjectType { CONTACT, DEAL }
 
-data class FollowUp(val activity: Activity, val status: FollowUpStatus, val subjectType: SubjectType, val subjectName: String)
+data class FollowUp(
+    val activity: Activity,
+    val status: FollowUpStatus,
+    val subjectType: SubjectType,
+    val subjectName: String,
+)
 
 data class RecentActivity(
     val entry: TimelineEntry,

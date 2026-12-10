@@ -3,8 +3,15 @@ import type { Contact, Deal } from '../api/types';
 import { formatShortDate, formatUsd } from '../lib/format';
 import { LateBadge, StageBadge, StatusBadge } from './Badges';
 
-export function DealList({ deals, emptyMessage }: { deals: Deal[]; emptyMessage: string }) {
-  if (deals.length === 0) return <p className="muted list-empty">{emptyMessage}</p>;
+export function DealList({
+  deals,
+  emptyMessage,
+}: {
+  deals: Deal[];
+  emptyMessage: string;
+}) {
+  if (deals.length === 0)
+    return <p className="muted list-empty">{emptyMessage}</p>;
   return (
     <ul className="record-list" aria-label="Deals">
       {deals.map((deal) => (
@@ -29,8 +36,15 @@ export function DealList({ deals, emptyMessage }: { deals: Deal[]; emptyMessage:
   );
 }
 
-export function ContactList({ contacts, emptyMessage }: { contacts: Contact[]; emptyMessage: string }) {
-  if (contacts.length === 0) return <p className="muted list-empty">{emptyMessage}</p>;
+export function ContactList({
+  contacts,
+  emptyMessage,
+}: {
+  contacts: Contact[];
+  emptyMessage: string;
+}) {
+  if (contacts.length === 0)
+    return <p className="muted list-empty">{emptyMessage}</p>;
   return (
     <ul className="record-list" aria-label="Contacts">
       {contacts.map((contact) => (
@@ -39,7 +53,9 @@ export function ContactList({ contacts, emptyMessage }: { contacts: Contact[]; e
             <Link className="record-link" to={`/contacts/${contact.id}`}>
               {contact.name}
             </Link>
-            <span className="muted small">{contact.jobTitle || contact.email}</span>
+            <span className="muted small">
+              {contact.jobTitle || contact.email}
+            </span>
           </div>
           <StatusBadge status={contact.status} />
         </li>

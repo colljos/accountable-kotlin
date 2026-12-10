@@ -19,9 +19,13 @@ sealed interface TimelineEntry {
 
     companion object {
         private val NEWEST_FIRST: Comparator<TimelineEntry> =
-            compareByDescending<TimelineEntry> { it.occurredAt }.thenByDescending { it.sequence }
+            compareByDescending<TimelineEntry> { it.occurredAt }
+                .thenByDescending { it.sequence }
 
-        fun newestFirst(activities: List<Activity>, stageChanges: List<StageChange> = emptyList()): List<TimelineEntry> =
+        fun newestFirst(
+            activities: List<Activity>,
+            stageChanges: List<StageChange> = emptyList(),
+        ): List<TimelineEntry> =
             (activities.map(::ActivityEntry) + stageChanges.map(::StageChangeEntry)).sortedWith(NEWEST_FIRST)
     }
 }

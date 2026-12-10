@@ -19,7 +19,12 @@ interface ErrorStateProps {
   backTo?: { to: string; label: string };
 }
 
-export function ErrorState({ error, onRetry, title = 'This page could not be loaded', backTo }: ErrorStateProps) {
+export function ErrorState({
+  error,
+  onRetry,
+  title = 'This page could not be loaded',
+  backTo,
+}: ErrorStateProps) {
   const missing = error instanceof ApiError && error.status === 404;
   return (
     <div className="state state-error" role="alert">

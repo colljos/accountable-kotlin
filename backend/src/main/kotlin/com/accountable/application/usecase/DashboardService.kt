@@ -55,7 +55,13 @@ class DashboardService(
                     }
                     is TimelineEntry.StageChangeEntry -> {
                         val deal: Deal? = dealsById[entry.stageChange.dealId]
-                        RecentActivity(entry, SubjectType.DEAL, entry.stageChange.dealId, deal?.name.orEmpty(), deal?.valueUsd)
+                        RecentActivity(
+                            entry,
+                            SubjectType.DEAL,
+                            entry.stageChange.dealId,
+                            deal?.name.orEmpty(),
+                            deal?.valueUsd,
+                        )
                     }
                 }
             }

@@ -36,14 +36,22 @@ export class ApiError extends Error {
 /** Explains any failure in plain words, including the backend not running. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  if (error instanceof TypeError) return 'Accountable could not reach its server. Check that it is running, then try again.';
+  if (error instanceof TypeError)
+    return 'Accountable could not reach its server. Check that it is running, then try again.';
   return 'Something went wrong. Try again.';
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
-    headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers:
+      body === undefined
+        ? { Accept: 'application/json' }
+        : { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();
@@ -53,41 +61,61 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   } catch {
     data = undefined;
   }
-  if (!response.ok) throw new ApiError(response.status, data as Partial<ApiErrorBody> | undefined);
+  if (!response.ok)
+    throw new ApiError(
+      response.status,
+      data as Partial<ApiErrorBody> | undefined,
+    );
   return data as T;
 }
 
 export const api = {
   organizations: {
     list: () => request<Organization[]>('GET', '/organizations'),
-    get: (id: number) => request<OrganizationDetail>('GET', `/organizations/${id}`),
-    create: (input: OrganizationInput) => request<Organization>('POST', '/organizations', input),
-    update: (id: number, input: OrganizationInput) => request<Organization>('PUT', `/organizations/${id}`, input),
-    remove: (id: number) => request<OrganizationDeletion>('DELETE', `/organizations/${id}`),
+    get: (id: number) =>
+      request<OrganizationDetail>('GET', `/organizations/${id}`),
+    create: (input: OrganizationInput) =>
+      request<Organization>('POST', '/organizations', input),
+    update: (id: number, input: OrganizationInput) =>
+      request<Organization>('PUT', `/organizations/${id}`, input),
+    remove: (id: number) =>
+      request<OrganizationDeletion>('DELETE', `/organizations/${id}`),
   },
   contacts: {
     list: () => request<Contact[]>('GET', '/contacts'),
     get: (id: number) => request<ContactDetail>('GET', `/contacts/${id}`),
-    create: (input: ContactInput) => request<Contact>('POST', '/contacts', input),
-    update: (id: number, input: ContactInput) => request<Contact>('PUT', `/contacts/${id}`, input),
-    remove: (id: number) => request<ContactDeletion>('DELETE', `/contacts/${id}`),
+    create: (input: ContactInput) =>
+      request<Contact>('POST', '/contacts', input),
+    update: (id: number, input: ContactInput) =>
+      request<Contact>('PUT', `/contacts/${id}`, input),
+    remove: (id: number) =>
+      request<ContactDeletion>('DELETE', `/contacts/${id}`),
   },
   deals: {
     list: () => request<Deal[]>('GET', '/deals'),
     get: (id: number) => request<DealDetail>('GET', `/deals/${id}`),
     create: (input: DealInput) => request<Deal>('POST', '/deals', input),
-    update: (id: number, input: DealInput) => request<Deal>('PUT', `/deals/${id}`, input),
+    update: (id: number, input: DealInput) =>
+      request<Deal>('PUT', `/deals/${id}`, input),
     remove: (id: number) => request<DealDeletion>('DELETE', `/deals/${id}`),
   },
   activities: {
-    create: (input: ActivityInput) => request<Activity>('POST', '/activities', input),
-    update: (id: number, input: ActivityInput) => request<Activity>('PUT', `/activities/${id}`, input),
-    setCompleted: (id: number, completed: boolean) => request<Activity>('PUT', `/activities/${id}/completed`, { completed }),
+    create: (input: ActivityInput) =>
+      request<Activity>('POST', '/activities', input),
+    update: (id: number, input: ActivityInput) =>
+      request<Activity>('PUT', `/activities/${id}`, input),
+    setCompleted: (id: number, completed: boolean) =>
+      request<Activity>('PUT', `/activities/${id}/completed`, { completed }),
     remove: (id: number) => request<void>('DELETE', `/activities/${id}`),
   },
   pipeline: {
     board: () => request<PipelineBoard>('GET', '/pipeline'),
-    move: (dealId: number, stage: Stage, index: number) => request<PipelineBoard>('POST', '/pipeline/moves', { dealId, stage, index }),
+    move: (dealId: number, stage: Stage, index: number) =>
+      request<PipelineBoard>('POST', '/pipeline/moves', {
+        dealId,
+        stage,
+        index,
+      }),
   },
   dashboard: {
     get: () => request<Dashboard>('GET', '/dashboard'),

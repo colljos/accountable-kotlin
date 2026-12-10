@@ -12,9 +12,11 @@ const NAVIGATION = [
 ];
 
 export function Layout() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => (
-    window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light'
-  ));
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark'
+      ? 'dark'
+      : 'light',
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

@@ -1,0 +1,22 @@
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 15
+  LongMethod:
+    active: true
+    excludes:
+      - '**/src/test/**'
+
+style:
+  MaxLineLength:
+    active: true
+    excludes:
+      - '**/src/test/**'
+  ReturnCount:
+    active: true
+    max: 3
+  MagicNumber:
+    active: true
+    excludes:
+      - '**/SampleData.kt'
+      - '**/src/test/**'

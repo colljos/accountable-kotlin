@@ -1,6 +1,11 @@
 import type { Activity, TimelineEntry } from '../api/types';
 import { activityTypeLabel, stageLabel } from '../lib/domain';
-import { describeFollowUp, followUpStatus, formatDateTime, todayIso } from '../lib/format';
+import {
+  describeFollowUp,
+  followUpStatus,
+  formatDateTime,
+  todayIso,
+} from '../lib/format';
 import { FollowUpBadge } from './Badges';
 import { EmptyState } from './StateViews';
 
@@ -15,9 +20,20 @@ interface TimelineProps {
 }
 
 /** A record's history, newest first: logged activities and automatic stage changes. */
-export function Timeline({ entries, onEdit, onDelete, onToggleComplete, today = todayIso() }: TimelineProps) {
+export function Timeline({
+  entries,
+  onEdit,
+  onDelete,
+  onToggleComplete,
+  today = todayIso(),
+}: TimelineProps) {
   if (entries.length === 0) {
-    return <EmptyState title="No activity yet" message="Log a note, call or email to start the timeline." />;
+    return (
+      <EmptyState
+        title="No activity yet"
+        message="Log a note, call or email to start the timeline."
+      />
+    );
   }
   return (
     <ol className="timeline" aria-label="Timeline">
@@ -25,14 +41,21 @@ export function Timeline({ entries, onEdit, onDelete, onToggleComplete, today = 
         const activity = entry.activity;
         const icon = activity ? ICONS[activity.type] : ICONS.STAGE_CHANGE;
         return (
-          <li key={`${entry.kind}-${entry.id}`} className={`timeline-item kind-${entry.kind.toLowerCase()}`}>
+          <li
+            key={`${entry.kind}-${entry.id}`}
+            className={`timeline-item kind-${entry.kind.toLowerCase()}`}
+          >
             <span className="timeline-icon" aria-hidden="true">
               {icon}
             </span>
             <div className="timeline-content">
               <div className="timeline-title">
-                <strong>{activity ? activityTypeLabel(activity.type) : 'Stage change'}</strong>
-                <time dateTime={entry.occurredAt}>{formatDateTime(entry.occurredAt)}</time>
+                <strong>
+                  {activity ? activityTypeLabel(activity.type) : 'Stage change'}
+                </strong>
+                <time dateTime={entry.occurredAt}>
+                  {formatDateTime(entry.occurredAt)}
+                </time>
               </div>
               <p>
                 {activity || !entry.fromStage || !entry.toStage
@@ -44,23 +67,42 @@ export function Timeline({ entries, onEdit, onDelete, onToggleComplete, today = 
                   {activity.completed ? (
                     <span className="badge follow-done">Follow-up done</span>
                   ) : (
-                    <FollowUpBadge status={followUpStatus(activity.followUpDate, today)} />
+                    <FollowUpBadge
+                      status={followUpStatus(activity.followUpDate, today)}
+                    />
                   )}
-                  <span>{describeFollowUp(activity.followUpDate, today).replace('Due ', 'Follow up ')}</span>
+                  <span>
+                    {describeFollowUp(activity.followUpDate, today).replace(
+                      'Due ',
+                      'Follow up ',
+                    )}
+                  </span>
                 </div>
               )}
             </div>
             {activity && (
               <div className="row-actions">
                 {activity.followUpDate && (
-                  <button type="button" className="link-button" onClick={() => onToggleComplete(activity)}>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => onToggleComplete(activity)}
+                  >
                     {activity.completed ? 'Reopen' : 'Mark done'}
                   </button>
                 )}
-                <button type="button" className="link-button" onClick={() => onEdit(activity)}>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => onEdit(activity)}
+                >
                   Edit
                 </button>
-                <button type="button" className="link-button danger-text" onClick={() => onDelete(activity)}>
+                <button
+                  type="button"
+                  className="link-button danger-text"
+                  onClick={() => onDelete(activity)}
+                >
                   Delete
                 </button>
               </div>

@@ -1,4 +1,10 @@
-import { useId, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
+import {
+  useId,
+  useState,
+  type FormEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { ApiError, errorMessage } from '../../api/client';
 import { Modal } from '../Modal';
 
@@ -21,7 +27,10 @@ export function useFormState<T extends object>(initial: T) {
   };
 
   const showError = (error: unknown) => {
-    if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
+    if (
+      error instanceof ApiError &&
+      Object.keys(error.fieldErrors).length > 0
+    ) {
       setErrors(error.fieldErrors);
       setFormError(error.message);
     } else {
@@ -29,14 +38,27 @@ export function useFormState<T extends object>(initial: T) {
     }
   };
 
-  return { values, setValues, setField, errors, setErrors, formError, setFormError, showError };
+  return {
+    values,
+    setValues,
+    setField,
+    errors,
+    setErrors,
+    formError,
+    setFormError,
+    showError,
+  };
 }
 
 interface FieldProps {
   label: string;
   error?: string;
   hint?: string;
-  children: (props: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) => ReactElement;
+  children: (props: {
+    id: string;
+    'aria-invalid'?: boolean;
+    'aria-describedby'?: string;
+  }) => ReactElement;
 }
 
 export function Field({ label, error, hint, children }: FieldProps) {
@@ -45,7 +67,11 @@ export function Field({ label, error, hint, children }: FieldProps) {
   return (
     <div className={error ? 'field has-error' : 'field'}>
       <label htmlFor={id}>{label}</label>
-      {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error || hint ? messageId : undefined })}
+      {children({
+        id,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': error || hint ? messageId : undefined,
+      })}
       {error ? (
         <span id={messageId} className="field-error">
           {error}
@@ -71,7 +97,15 @@ interface FormModalProps {
   children: ReactNode;
 }
 
-export function FormModal({ title, onClose, onSubmit, saving, formError, submitLabel = 'Save', children }: FormModalProps) {
+export function FormModal({
+  title,
+  onClose,
+  onSubmit,
+  saving,
+  formError,
+  submitLabel = 'Save',
+  children,
+}: FormModalProps) {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
@@ -100,4 +134,5 @@ export function FormModal({ title, onClose, onSubmit, saving, formError, submitL
   );
 }
 
-export const optionalId = (value: string): number | null => (value === '' ? null : Number(value));
+export const optionalId = (value: string): number | null =>
+  value === '' ? null : Number(value);

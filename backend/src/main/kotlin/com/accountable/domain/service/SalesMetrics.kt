@@ -6,20 +6,25 @@ import com.accountable.domain.model.DealStage
 import com.accountable.domain.model.FollowUpStatus
 import kotlinx.datetime.LocalDate
 
+private const val MONTHS_PER_YEAR = 12
+
 data class PipelineTotals(val dealCount: Int, val valueUsd: Long, val expectedRevenueUsd: Long)
 
 data class StageTotal(val stage: DealStage, val dealCount: Int, val valueUsd: Long, val expectedRevenueUsd: Long)
 
 data class CalendarMonth(val year: Int, val month: Int) {
     init {
-        require(month in 1..12) { "Month must be from 1 to 12" }
+        require(month in 1..MONTHS_PER_YEAR) { "Month must be from 1 to 12" }
     }
 
     fun contains(date: LocalDate): Boolean = date.year == year && date.month.ordinal + 1 == month
 
     fun minusMonths(count: Int): CalendarMonth {
-        val index = year * 12 + (month - 1) - count
-        return CalendarMonth(Math.floorDiv(index, 12), Math.floorMod(index, 12) + 1)
+        val index = year * MONTHS_PER_YEAR + (month - 1) - count
+        return CalendarMonth(
+            Math.floorDiv(index, MONTHS_PER_YEAR),
+            Math.floorMod(index, MONTHS_PER_YEAR) + 1,
+        )
     }
 
     override fun toString(): String = "%04d-%02d".format(year, month)
@@ -35,7 +40,9 @@ data class FollowUpCounts(val open: Int, val overdue: Int, val dueToday: Int, va
 
 /** The dashboard and pipeline figures, calculated from saved deals and activities. */
 object SalesMetrics {
-    const val TRAILING_MONTHS = 12
+    const val TRAILING_MONTHS = MONTHS_PER_YEAR
+    private const val CENTS_PER_DOLLAR = 100
+    private const val HALF_DOLLAR_CENTS = 50
 
     fun totals(deals: List<Deal>): PipelineTotals = PipelineTotals(
         dealCount = deals.size,
@@ -74,5 +81,6 @@ object SalesMetrics {
         )
     }
 
-    private fun roundCentsToDollars(cents: Long): Long = Math.floorDiv(cents + 50, 100)
+    private fun roundCentsToDollars(cents: Long): Long =
+        Math.floorDiv(cents + HALF_DOLLAR_CENTS, CENTS_PER_DOLLAR)
 }

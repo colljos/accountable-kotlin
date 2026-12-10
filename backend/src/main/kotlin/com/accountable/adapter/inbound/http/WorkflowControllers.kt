@@ -91,11 +91,23 @@ class DashboardController(private val dashboard: DashboardUseCases) {
             wonThisMonth = data.wonThisMonth.let { MonthlyWinsDto(it.month.toString(), it.dealsWon, it.revenueUsd) },
             openPipeline = data.openPipeline.toDto(),
             stageTotals = data.stageTotals.map { it.toDto() },
-            monthlyWins = data.monthlyWins.map { MonthlyWinsDto(it.month.toString(), it.dealsWon, it.revenueUsd) },
-            followUpCounts = data.followUpCounts.let { FollowUpCountsDto(it.open, it.overdue, it.dueToday, it.upcoming) },
-            followUps = data.followUps.map { FollowUpDto(it.activity.toDto(), it.status, it.subjectType, it.subjectName) },
+            monthlyWins = data.monthlyWins.map {
+                MonthlyWinsDto(it.month.toString(), it.dealsWon, it.revenueUsd)
+            },
+            followUpCounts = data.followUpCounts.let {
+                FollowUpCountsDto(it.open, it.overdue, it.dueToday, it.upcoming)
+            },
+            followUps = data.followUps.map {
+                FollowUpDto(it.activity.toDto(), it.status, it.subjectType, it.subjectName)
+            },
             recentActivity = data.recentActivity.map {
-                RecentActivityDto(it.entry.toDto(), it.subjectType, it.subjectId, it.subjectName, it.dealValueUsd)
+                RecentActivityDto(
+                    it.entry.toDto(),
+                    it.subjectType,
+                    it.subjectId,
+                    it.subjectName,
+                    it.dealValueUsd,
+                )
             },
         )
     }

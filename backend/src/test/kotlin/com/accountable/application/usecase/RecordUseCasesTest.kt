@@ -1,7 +1,7 @@
 package com.accountable.application.usecase
 
-import com.accountable.application.port.inbound.Outcome
 import com.accountable.application.port.inbound.OrganizationDeletion
+import com.accountable.application.port.inbound.Outcome
 import com.accountable.domain.model.Activity
 import com.accountable.domain.model.ActivitySubject
 import com.accountable.domain.model.ActivityType

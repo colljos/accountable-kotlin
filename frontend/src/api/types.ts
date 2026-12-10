@@ -1,6 +1,7 @@
 // The JSON shapes of the backend's REST API.
 
-export type Stage = 'NEW' | 'QUALIFIED' | 'PROPOSAL' | 'NEGOTIATION' | 'WON' | 'LOST';
+export type Stage =
+  'NEW' | 'QUALIFIED' | 'PROPOSAL' | 'NEGOTIATION' | 'WON' | 'LOST';
 export type ContactStatus = 'LEAD' | 'QUALIFIED' | 'CUSTOMER';
 export type ActivityType = 'NOTE' | 'CALL' | 'EMAIL';
 export type FollowUpStatus = 'OVERDUE' | 'DUE_TODAY' | 'UPCOMING';
@@ -181,7 +182,12 @@ export interface Dashboard {
   openPipeline: Totals;
   stageTotals: StageTotal[];
   monthlyWins: MonthlyWins[];
-  followUpCounts: { open: number; overdue: number; dueToday: number; upcoming: number };
+  followUpCounts: {
+    open: number;
+    overdue: number;
+    dueToday: number;
+    upcoming: number;
+  };
   followUps: FollowUp[];
   recentActivity: RecentActivity[];
 }

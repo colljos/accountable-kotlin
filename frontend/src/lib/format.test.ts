@@ -29,7 +29,9 @@ describe('money', () => {
 describe('dates', () => {
   it('reads ISO dates as local calendar days without shifting them', () => {
     const date = parseLocalDate('2026-12-01');
-    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 11, 1]);
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+      2026, 11, 1,
+    ]);
     expect(formatDate('2026-12-01')).toBe('Dec 1, 2026');
     expect(formatShortDate('2027-01-12')).toBe('Jan 12');
   });

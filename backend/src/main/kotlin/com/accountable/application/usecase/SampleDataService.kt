@@ -44,9 +44,13 @@ class SampleDataService(
 
     private fun load() {
         val data = SampleData.build(calendar.today(), calendar.now())
-        val organizationIds = data.organizations.associate { it.name to requireNotNull(organizations.save(it).id) }
+        val organizationIds = data.organizations.associate {
+            it.name to requireNotNull(organizations.save(it).id)
+        }
         val contactIds = data.contacts.associate { sample ->
-            val saved = contacts.save(sample.contact.copy(organizationId = sample.organization?.let(organizationIds::getValue)))
+            val saved = contacts.save(
+                sample.contact.copy(organizationId = sample.organization?.let(organizationIds::getValue)),
+            )
             sample.contact.name to requireNotNull(saved.id)
         }
         val positioned = data.deals.groupBy { it.deal.stage }.values.flatMap { column ->

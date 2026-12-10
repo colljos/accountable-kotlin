@@ -14,7 +14,9 @@ import { STAGES, stageLabel } from '../lib/domain';
 import { formatDate, formatUsd } from '../lib/format';
 
 const column = createColumnHelper<Deal>();
-const STAGE_ORDER = Object.fromEntries(STAGES.map((info, index) => [info.stage, index]));
+const STAGE_ORDER = Object.fromEntries(
+  STAGES.map((info, index) => [info.stage, index]),
+);
 
 export function DealsPage() {
   const deals = useDeals();
@@ -31,18 +33,27 @@ export function DealsPage() {
           </Link>
         ),
       }),
-      column.accessor((deal) => deal.organizationName ?? '', { id: 'organization', header: 'Organization' }),
-      column.accessor((deal) => deal.mainContactName ?? '', { id: 'mainContact', header: 'Main contact' }),
+      column.accessor((deal) => deal.organizationName ?? '', {
+        id: 'organization',
+        header: 'Organization',
+      }),
+      column.accessor((deal) => deal.mainContactName ?? '', {
+        id: 'mainContact',
+        header: 'Main contact',
+      }),
       column.accessor((deal) => stageLabel(deal.stage), {
         id: 'stage',
         header: 'Stage',
-        sortingFn: (a, b) => STAGE_ORDER[a.original.stage] - STAGE_ORDER[b.original.stage],
+        sortingFn: (a, b) =>
+          STAGE_ORDER[a.original.stage] - STAGE_ORDER[b.original.stage],
         cell: ({ row }) => <StageBadge stage={row.original.stage} />,
       }),
       column.accessor('valueUsd', {
         header: 'Value',
         meta: { className: 'numeric' },
-        cell: ({ getValue }) => <span className="mono">{formatUsd(getValue())}</span>,
+        cell: ({ getValue }) => (
+          <span className="mono">{formatUsd(getValue())}</span>
+        ),
       }),
       column.accessor('probability', {
         header: 'Probability',
@@ -52,7 +63,9 @@ export function DealsPage() {
       column.accessor('closeDate', {
         header: 'Close date',
         cell: ({ row }) => (
-          <span className={row.original.overdue ? 'close-date late' : 'close-date'}>
+          <span
+            className={row.original.overdue ? 'close-date late' : 'close-date'}
+          >
             {formatDate(row.original.closeDate)}
             {row.original.overdue && <LateBadge />}
           </span>
@@ -75,7 +88,11 @@ export function DealsPage() {
   );
 
   const newButton = (
-    <button type="button" className="button" onClick={() => setDialog({ kind: 'new' })}>
+    <button
+      type="button"
+      className="button"
+      onClick={() => setDialog({ kind: 'new' })}
+    >
       ＋ New deal
     </button>
   );
@@ -93,7 +110,11 @@ export function DealsPage() {
       ) : deals.error ? (
         <ErrorState error={deals.error} onRetry={() => void deals.refetch()} />
       ) : deals.data.length === 0 ? (
-        <EmptyState title="No deals yet" message="Add a deal to start your pipeline." action={newButton} />
+        <EmptyState
+          title="No deals yet"
+          message="Add a deal to start your pipeline."
+          action={newButton}
+        />
       ) : (
         <DataTable
           data={deals.data}
@@ -105,8 +126,12 @@ export function DealsPage() {
         />
       )}
       {dialog?.kind === 'new' && <DealForm onClose={close} />}
-      {dialog?.kind === 'edit' && <DealForm deal={dialog.record} onClose={close} />}
-      {dialog?.kind === 'delete' && <DeleteDealDialog record={dialog.record} onClose={close} />}
+      {dialog?.kind === 'edit' && (
+        <DealForm deal={dialog.record} onClose={close} />
+      )}
+      {dialog?.kind === 'delete' && (
+        <DeleteDealDialog record={dialog.record} onClose={close} />
+      )}
     </>
   );
 }

@@ -15,8 +15,15 @@ describe('Contacts', () => {
     renderApp('/contacts');
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading contacts');
-    expect(await screen.findByRole('link', { name: 'Jamie Park' })).toBeInTheDocument();
-    expect(names()).toEqual(['Jamie Park', 'Maya Chen', 'Morgan Lee', 'Priya Nair']);
+    expect(
+      await screen.findByRole('link', { name: 'Jamie Park' }),
+    ).toBeInTheDocument();
+    expect(names()).toEqual([
+      'Jamie Park',
+      'Maya Chen',
+      'Morgan Lee',
+      'Priya Nair',
+    ]);
   });
 
   it('filters by Lead, Qualified or Customer status', async () => {
@@ -26,7 +33,10 @@ describe('Contacts', () => {
 
     await user.click(screen.getByRole('button', { name: /Qualified/ }));
     expect(names()).toEqual(['Maya Chen', 'Priya Nair']);
-    expect(screen.getByRole('button', { name: /Qualified/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Qualified/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     await user.click(screen.getByRole('button', { name: /Lead/ }));
     expect(names()).toEqual(['Morgan Lee']);
@@ -44,9 +54,14 @@ describe('Contacts', () => {
     await screen.findByRole('link', { name: 'Jamie Park' });
 
     await user.click(screen.getByRole('button', { name: /Customer/ }));
-    await user.type(screen.getByRole('searchbox', { name: 'Search contacts' }), 'atlas');
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search contacts' }),
+      'atlas',
+    );
 
-    expect(screen.getByText('No contacts match your search and filter.')).toBeInTheDocument();
+    expect(
+      screen.getByText('No contacts match your search and filter.'),
+    ).toBeInTheDocument();
   });
 
   it('sorts by status in lead, qualified, customer order', async () => {
@@ -65,7 +80,9 @@ describe('Contacts', () => {
     renderApp('/contacts');
 
     expect(await screen.findByText('No contacts yet')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /New contact/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /New contact/ })).toHaveLength(
+      2,
+    );
   });
 
   it('explains a failure and loads again when asked', async () => {
@@ -74,15 +91,26 @@ describe('Contacts', () => {
       {
         method: 'GET',
         path: '/contacts',
-        respond: () => (++attempts === 1 ? reply(500, { message: 'The database is busy.', fieldErrors: {}, blockingDeals: [] }) : contacts),
+        respond: () =>
+          ++attempts === 1
+            ? reply(500, {
+                message: 'The database is busy.',
+                fieldErrors: {},
+                blockingDeals: [],
+              })
+            : contacts,
       },
     ]);
     const { user } = renderApp('/contacts');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The database is busy.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The database is busy.',
+    );
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('link', { name: 'Jamie Park' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Jamie Park' }),
+    ).toBeInTheDocument();
   });
 
   it('checks the form before saving and shows the new contact once created', async () => {
@@ -94,7 +122,11 @@ describe('Contacts', () => {
         method: 'POST',
         path: '/contacts',
         respond: (body) => {
-          const created = { ...(body as object), id: 99, organizationName: 'Atlas Freight' };
+          const created = {
+            ...(body as object),
+            id: 99,
+            organizationName: 'Atlas Freight',
+          };
           list = [...list, created as (typeof contacts)[number]];
           return created;
         },
@@ -109,18 +141,35 @@ describe('Contacts', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
     expect(within(dialog).getByText('Enter a name.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Enter a valid email address.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Enter a valid email address.'),
+    ).toBeInTheDocument();
     expect(api.callsTo('POST', '/contacts')).toHaveLength(0);
 
     await user.type(within(dialog).getByLabelText('Name'), 'Luis Ortega');
     await user.clear(within(dialog).getByLabelText('Email'));
-    await user.type(within(dialog).getByLabelText('Email'), 'luis@atlasfreight.com');
-    await waitFor(() => expect(within(dialog).getByRole('option', { name: 'Atlas Freight' })).toBeInTheDocument());
-    await user.selectOptions(within(dialog).getByLabelText('Organization'), 'Atlas Freight');
-    await user.selectOptions(within(dialog).getByLabelText('Status'), 'Qualified');
+    await user.type(
+      within(dialog).getByLabelText('Email'),
+      'luis@atlasfreight.com',
+    );
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('option', { name: 'Atlas Freight' }),
+      ).toBeInTheDocument(),
+    );
+    await user.selectOptions(
+      within(dialog).getByLabelText('Organization'),
+      'Atlas Freight',
+    );
+    await user.selectOptions(
+      within(dialog).getByLabelText('Status'),
+      'Qualified',
+    );
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('link', { name: 'Luis Ortega' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Luis Ortega' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(api.callsTo('POST', '/contacts')[0].body).toEqual({
       name: 'Luis Ortega',
@@ -150,10 +199,18 @@ describe('Contacts', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete Maya Chen' }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Maya Chen cannot be deleted yet' });
-    expect(dialog).toHaveTextContent('Maya Chen is the main contact on 1 deal. Choose another main contact for it first');
-    expect(within(dialog).getByRole('link', { name: 'Route planning rollout' })).toHaveAttribute('href', '/deals/22');
-    expect(within(dialog).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Maya Chen cannot be deleted yet',
+    });
+    expect(dialog).toHaveTextContent(
+      'Maya Chen is the main contact on 1 deal. Choose another main contact for it first',
+    );
+    expect(
+      within(dialog).getByRole('link', { name: 'Route planning rollout' }),
+    ).toHaveAttribute('href', '/deals/22');
+    expect(
+      within(dialog).queryByRole('button', { name: 'Delete' }),
+    ).not.toBeInTheDocument();
     expect(api.calls.some((call) => call.method === 'DELETE')).toBe(false);
   });
 });

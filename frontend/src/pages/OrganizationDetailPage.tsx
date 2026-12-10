@@ -11,7 +11,8 @@ import { ErrorState, LoadingState } from '../components/StateViews';
 
 type Dialog = 'edit' | 'delete' | 'contact' | 'deal' | null;
 
-const websiteUrl = (website: string) => (/^https?:\/\//i.test(website) ? website : `https://${website}`);
+const websiteUrl = (website: string) =>
+  /^https?:\/\//i.test(website) ? website : `https://${website}`;
 
 export function OrganizationDetailPage() {
   const id = Number(useParams().id);
@@ -20,9 +21,16 @@ export function OrganizationDetailPage() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
 
-  if (organization.isPending) return <LoadingState label="Loading organization" />;
+  if (organization.isPending)
+    return <LoadingState label="Loading organization" />;
   if (organization.error) {
-    return <ErrorState error={organization.error} onRetry={() => void organization.refetch()} backTo={{ to: '/organizations', label: 'Back to organizations' }} />;
+    return (
+      <ErrorState
+        error={organization.error}
+        onRetry={() => void organization.refetch()}
+        backTo={{ to: '/organizations', label: 'Back to organizations' }}
+      />
+    );
   }
 
   const { organization: record, contacts, deals } = organization.data;
@@ -35,10 +43,18 @@ export function OrganizationDetailPage() {
         subtitle={record.industry || 'No industry recorded'}
         actions={
           <>
-            <button type="button" className="button secondary" onClick={() => setDialog('edit')}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setDialog('edit')}
+            >
               Edit
             </button>
-            <button type="button" className="button secondary danger-text" onClick={() => setDialog('delete')}>
+            <button
+              type="button"
+              className="button secondary danger-text"
+              onClick={() => setDialog('delete')}
+            >
               Delete
             </button>
           </>
@@ -53,7 +69,11 @@ export function OrganizationDetailPage() {
             <dt>Website</dt>
             <dd>
               {record.website ? (
-                <a href={websiteUrl(record.website)} target="_blank" rel="noreferrer">
+                <a
+                  href={websiteUrl(record.website)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {record.website}
                 </a>
               ) : (
@@ -61,9 +81,13 @@ export function OrganizationDetailPage() {
               )}
             </dd>
             <dt>Industry</dt>
-            <dd>{record.industry || <span className="muted">Not recorded</span>}</dd>
+            <dd>
+              {record.industry || <span className="muted">Not recorded</span>}
+            </dd>
             <dt>Notes</dt>
-            <dd className="notes">{record.notes || <span className="muted">No notes</span>}</dd>
+            <dd className="notes">
+              {record.notes || <span className="muted">No notes</span>}
+            </dd>
           </dl>
         </section>
         <section className="panel">
@@ -72,11 +96,18 @@ export function OrganizationDetailPage() {
               <h2>Contacts</h2>
               <div className="hint">{contacts.length} at this organization</div>
             </div>
-            <button type="button" className="button secondary" onClick={() => setDialog('contact')}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setDialog('contact')}
+            >
               ＋ Add contact
             </button>
           </div>
-          <ContactList contacts={contacts} emptyMessage="No contacts linked yet." />
+          <ContactList
+            contacts={contacts}
+            emptyMessage="No contacts linked yet."
+          />
         </section>
         <section className="panel span-2">
           <div className="panel-head">
@@ -84,17 +115,33 @@ export function OrganizationDetailPage() {
               <h2>Deals</h2>
               <div className="hint">{deals.length} with this organization</div>
             </div>
-            <button type="button" className="button secondary" onClick={() => setDialog('deal')}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setDialog('deal')}
+            >
               ＋ Add deal
             </button>
           </div>
           <DealList deals={deals} emptyMessage="No deals linked yet." />
         </section>
       </div>
-      {dialog === 'edit' && <OrganizationForm organization={record} onClose={close} />}
-      {dialog === 'delete' && <DeleteOrganizationDialog record={record} onClose={close} onDeleted={() => navigate('/organizations')} />}
-      {dialog === 'contact' && <ContactForm defaultOrganizationId={record.id} onClose={close} />}
-      {dialog === 'deal' && <DealForm defaultOrganizationId={record.id} onClose={close} />}
+      {dialog === 'edit' && (
+        <OrganizationForm organization={record} onClose={close} />
+      )}
+      {dialog === 'delete' && (
+        <DeleteOrganizationDialog
+          record={record}
+          onClose={close}
+          onDeleted={() => navigate('/organizations')}
+        />
+      )}
+      {dialog === 'contact' && (
+        <ContactForm defaultOrganizationId={record.id} onClose={close} />
+      )}
+      {dialog === 'deal' && (
+        <DealForm defaultOrganizationId={record.id} onClose={close} />
+      )}
     </>
   );
 }

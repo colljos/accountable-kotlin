@@ -39,7 +39,14 @@ class PipelineService(
             val changed = PipelineOrdering.move(deals.findAll(), dealId, stage, index, calendar.today())
             deals.saveAll(changed)
             if (deal.stage != stage) {
-                stageChanges.save(StageChange(dealId = dealId, fromStage = deal.stage, toStage = stage, occurredAt = calendar.now()))
+                stageChanges.save(
+                    StageChange(
+                        dealId = dealId,
+                        fromStage = deal.stage,
+                        toStage = stage,
+                        occurredAt = calendar.now(),
+                    ),
+                )
             }
         }
         return Outcome.Success(board())

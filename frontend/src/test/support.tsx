@@ -12,7 +12,11 @@ interface Reply {
 }
 
 /** A response with a status other than 200, for example a validation error. */
-export const reply = (status: number, body?: unknown): Reply => ({ reply: true, status, body });
+export const reply = (status: number, body?: unknown): Reply => ({
+  reply: true,
+  status,
+  body,
+});
 
 export interface FakeRoute {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -38,26 +42,46 @@ export function fakeApi(routes: FakeRoute[]) {
       calls.push({ method, path, body });
       for (const route of routes) {
         if (route.method !== method) continue;
-        const match = typeof route.path === 'string' ? (route.path === path ? ([path] as RegExpMatchArray) : null) : path.match(route.path);
+        const match =
+          typeof route.path === 'string'
+            ? route.path === path
+              ? ([path] as RegExpMatchArray)
+              : null
+            : path.match(route.path);
         if (!match) continue;
         const result = route.respond(body, match);
         const { status, body: responseBody } =
-          result && typeof result === 'object' && 'reply' in result ? (result as Reply) : { status: 200, body: result };
-        return new Response(responseBody === undefined ? null : JSON.stringify(responseBody), {
-          status,
-          headers: { 'Content-Type': 'application/json' },
-        });
+          result && typeof result === 'object' && 'reply' in result
+            ? (result as Reply)
+            : { status: 200, body: result };
+        return new Response(
+          responseBody === undefined ? null : JSON.stringify(responseBody),
+          {
+            status,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
       }
-      return new Response(JSON.stringify({ message: `No fake response for ${method} ${path}` }), { status: 500 });
+      return new Response(
+        JSON.stringify({ message: `No fake response for ${method} ${path}` }),
+        { status: 500 },
+      );
     }),
   );
-  return { calls, callsTo: (method: string, path: string) => calls.filter((call) => call.method === method && call.path === path) };
+  return {
+    calls,
+    callsTo: (method: string, path: string) =>
+      calls.filter((call) => call.method === method && call.path === path),
+  };
 }
 
 /** Renders the whole app, with its navigation, at the given address. */
 export function renderApp(route = '/') {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 0 }, mutations: { retry: false } },
+    defaultOptions: {
+      queries: { retry: false, staleTime: 0 },
+      mutations: { retry: false },
+    },
   });
   const user = userEvent.setup();
   render(

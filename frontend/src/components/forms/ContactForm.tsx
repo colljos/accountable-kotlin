@@ -13,7 +13,12 @@ interface ContactFormProps {
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export function ContactForm({ contact, defaultOrganizationId = null, onClose, onSaved }: ContactFormProps) {
+export function ContactForm({
+  contact,
+  defaultOrganizationId = null,
+  onClose,
+  onSaved,
+}: ContactFormProps) {
   const organizations = useOrganizations();
   const form = useFormState<ContactInput>({
     name: contact?.name ?? '',
@@ -23,12 +28,20 @@ export function ContactForm({ contact, defaultOrganizationId = null, onClose, on
     organizationId: contact ? contact.organizationId : defaultOrganizationId,
     status: contact?.status ?? 'LEAD',
   });
-  const save = useSaveMutation((input: ContactInput) => (contact ? api.contacts.update(contact.id, input) : api.contacts.create(input)));
+  const save = useSaveMutation((input: ContactInput) =>
+    contact
+      ? api.contacts.update(contact.id, input)
+      : api.contacts.create(input),
+  );
 
   const submit = () => {
     const errors: Record<string, string> = {};
     if (!form.values.name.trim()) errors.name = 'Enter a name.';
-    if (form.values.email.trim() && !EMAIL_PATTERN.test(form.values.email.trim())) errors.email = 'Enter a valid email address.';
+    if (
+      form.values.email.trim() &&
+      !EMAIL_PATTERN.test(form.values.email.trim())
+    )
+      errors.email = 'Enter a valid email address.';
     if (Object.keys(errors).length > 0) {
       form.setErrors(errors);
       return;
@@ -42,16 +55,36 @@ export function ContactForm({ contact, defaultOrganizationId = null, onClose, on
     });
   };
 
-  const sortedOrganizations = [...(organizations.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedOrganizations = [...(organizations.data ?? [])].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
 
   return (
-    <FormModal title={contact ? 'Edit contact' : 'New contact'} onClose={onClose} onSubmit={submit} saving={save.isPending} formError={form.formError}>
+    <FormModal
+      title={contact ? 'Edit contact' : 'New contact'}
+      onClose={onClose}
+      onSubmit={submit}
+      saving={save.isPending}
+      formError={form.formError}
+    >
       <Field label="Name" error={form.errors.name}>
-        {(props) => <input {...props} autoFocus value={form.values.name} onChange={(event) => form.setField('name', event.target.value)} />}
+        {(props) => (
+          <input
+            {...props}
+            value={form.values.name}
+            onChange={(event) => form.setField('name', event.target.value)}
+          />
+        )}
       </Field>
       <Field label="Status" error={form.errors.status}>
         {(props) => (
-          <select {...props} value={form.values.status} onChange={(event) => form.setField('status', event.target.value as ContactStatus)}>
+          <select
+            {...props}
+            value={form.values.status}
+            onChange={(event) =>
+              form.setField('status', event.target.value as ContactStatus)
+            }
+          >
             {CONTACT_STATUSES.map((item) => (
               <option key={item.status} value={item.status}>
                 {item.label}
@@ -65,7 +98,9 @@ export function ContactForm({ contact, defaultOrganizationId = null, onClose, on
           <select
             {...props}
             value={form.values.organizationId ?? ''}
-            onChange={(event) => form.setField('organizationId', optionalId(event.target.value))}
+            onChange={(event) =>
+              form.setField('organizationId', optionalId(event.target.value))
+            }
           >
             <option value="">No organization</option>
             {sortedOrganizations.map((organization) => (
@@ -77,15 +112,33 @@ export function ContactForm({ contact, defaultOrganizationId = null, onClose, on
         )}
       </Field>
       <Field label="Job title" error={form.errors.jobTitle}>
-        {(props) => <input {...props} value={form.values.jobTitle} onChange={(event) => form.setField('jobTitle', event.target.value)} />}
+        {(props) => (
+          <input
+            {...props}
+            value={form.values.jobTitle}
+            onChange={(event) => form.setField('jobTitle', event.target.value)}
+          />
+        )}
       </Field>
       <Field label="Email" error={form.errors.email}>
         {(props) => (
-          <input {...props} type="email" value={form.values.email} onChange={(event) => form.setField('email', event.target.value)} />
+          <input
+            {...props}
+            type="email"
+            value={form.values.email}
+            onChange={(event) => form.setField('email', event.target.value)}
+          />
         )}
       </Field>
       <Field label="Phone" error={form.errors.phone}>
-        {(props) => <input {...props} type="tel" value={form.values.phone} onChange={(event) => form.setField('phone', event.target.value)} />}
+        {(props) => (
+          <input
+            {...props}
+            type="tel"
+            value={form.values.phone}
+            onChange={(event) => form.setField('phone', event.target.value)}
+          />
+        )}
       </Field>
     </FormModal>
   );

@@ -2,12 +2,20 @@ package com.accountable.domain.model
 
 import kotlinx.datetime.LocalDate
 
+private const val NEW_DEFAULT_PROBABILITY = 10
+private const val QUALIFIED_DEFAULT_PROBABILITY = 25
+private const val PROPOSAL_DEFAULT_PROBABILITY = 50
+private const val NEGOTIATION_DEFAULT_PROBABILITY = 75
+private const val WON_DEFAULT_PROBABILITY = 100
+private const val MIN_PROBABILITY = 0
+private const val MAX_PROBABILITY = WON_DEFAULT_PROBABILITY
+
 enum class DealStage(val label: String, val defaultProbability: Int, val isOpen: Boolean) {
-    NEW("New", 10, true),
-    QUALIFIED("Qualified", 25, true),
-    PROPOSAL("Proposal", 50, true),
-    NEGOTIATION("Negotiation", 75, true),
-    WON("Won", 100, false),
+    NEW("New", NEW_DEFAULT_PROBABILITY, true),
+    QUALIFIED("Qualified", QUALIFIED_DEFAULT_PROBABILITY, true),
+    PROPOSAL("Proposal", PROPOSAL_DEFAULT_PROBABILITY, true),
+    NEGOTIATION("Negotiation", NEGOTIATION_DEFAULT_PROBABILITY, true),
+    WON("Won", WON_DEFAULT_PROBABILITY, false),
     LOST("Lost", 0, false),
 }
 
@@ -37,6 +45,8 @@ data class Deal(
     fun validate(): Map<String, String> = buildMap {
         if (name.isBlank()) put("name", "Enter a name.")
         if (valueUsd < 0) put("valueUsd", "Enter a value of zero or more.")
-        if (probability !in 0..100) put("probability", "Enter a probability from 0 to 100.")
+        if (probability !in MIN_PROBABILITY..MAX_PROBABILITY) {
+            put("probability", "Enter a probability from 0 to 100.")
+        }
     }
 }

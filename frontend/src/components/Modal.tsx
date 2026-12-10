@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 interface ModalProps {
@@ -10,26 +10,51 @@ interface ModalProps {
 
 export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    dialogRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
+    const closeOnBackdrop = (event: MouseEvent) => {
+      const dialog = dialogRef.current;
+      if (
+        dialog &&
+        event.target instanceof Node &&
+        !dialog.contains(event.target)
+      )
+        onClose();
+    };
     document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
+    document.addEventListener('mousedown', closeOnBackdrop);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('mousedown', closeOnBackdrop);
+    };
   }, [onClose]);
 
   return createPortal(
-    <div
-      className="overlay"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div className={wide ? 'modal modal-wide' : 'modal'} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="overlay">
+      <div
+        ref={dialogRef}
+        className={wide ? 'modal modal-wide' : 'modal'}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <header className="modal-head">
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="icon-button" aria-label="Close" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close"
+            onClick={onClose}
+          >
             ×
           </button>
         </header>
@@ -77,7 +102,12 @@ export function ConfirmDialog({
           {canConfirm ? 'Cancel' : 'Close'}
         </button>
         {canConfirm && (
-          <button type="button" className="button danger" onClick={onConfirm} disabled={busy}>
+          <button
+            type="button"
+            className="button danger"
+            onClick={onConfirm}
+            disabled={busy}
+          >
             {busy ? 'Deleting…' : confirmLabel}
           </button>
         )}

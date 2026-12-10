@@ -21,7 +21,12 @@ interface ActivityFormValues {
   completed: boolean;
 }
 
-export function ActivityForm({ activity, subject, subjectName, onClose }: ActivityFormProps) {
+export function ActivityForm({
+  activity,
+  subject,
+  subjectName,
+  onClose,
+}: ActivityFormProps) {
   const form = useFormState<ActivityFormValues>({
     type: activity?.type ?? 'NOTE',
     description: activity?.description ?? '',
@@ -29,11 +34,16 @@ export function ActivityForm({ activity, subject, subjectName, onClose }: Activi
     followUpDate: activity?.followUpDate ?? '',
     completed: activity?.completed ?? false,
   });
-  const save = useSaveMutation((input: ActivityInput) => (activity ? api.activities.update(activity.id, input) : api.activities.create(input)));
+  const save = useSaveMutation((input: ActivityInput) =>
+    activity
+      ? api.activities.update(activity.id, input)
+      : api.activities.create(input),
+  );
 
   const submit = () => {
     const errors: Record<string, string> = {};
-    if (!form.values.description.trim()) errors.description = 'Enter a description.';
+    if (!form.values.description.trim())
+      errors.description = 'Enter a description.';
     if (!form.values.occurredAt) errors.occurredAt = 'Enter when it happened.';
     if (Object.keys(errors).length > 0) {
       form.setErrors(errors);
@@ -41,7 +51,10 @@ export function ActivityForm({ activity, subject, subjectName, onClose }: Activi
     }
     const link = activity
       ? { contactId: activity.contactId, dealId: activity.dealId }
-      : { contactId: 'contactId' in subject ? subject.contactId : null, dealId: 'dealId' in subject ? subject.dealId : null };
+      : {
+          contactId: 'contactId' in subject ? subject.contactId : null,
+          dealId: 'dealId' in subject ? subject.dealId : null,
+        };
     save.mutate(
       {
         type: form.values.type,
@@ -66,7 +79,13 @@ export function ActivityForm({ activity, subject, subjectName, onClose }: Activi
     >
       <Field label="Type" error={form.errors.type}>
         {(props) => (
-          <select {...props} value={form.values.type} onChange={(event) => form.setField('type', event.target.value as ActivityType)}>
+          <select
+            {...props}
+            value={form.values.type}
+            onChange={(event) =>
+              form.setField('type', event.target.value as ActivityType)
+            }
+          >
             {ACTIVITY_TYPES.map((item) => (
               <option key={item.type} value={item.type}>
                 {item.label}
@@ -79,10 +98,11 @@ export function ActivityForm({ activity, subject, subjectName, onClose }: Activi
         {(props) => (
           <textarea
             {...props}
-            autoFocus
             rows={3}
             value={form.values.description}
-            onChange={(event) => form.setField('description', event.target.value)}
+            onChange={(event) =>
+              form.setField('description', event.target.value)
+            }
           />
         )}
       </Field>
@@ -93,24 +113,38 @@ export function ActivityForm({ activity, subject, subjectName, onClose }: Activi
               {...props}
               type="datetime-local"
               value={form.values.occurredAt}
-              onChange={(event) => form.setField('occurredAt', event.target.value)}
+              onChange={(event) =>
+                form.setField('occurredAt', event.target.value)
+              }
             />
           )}
         </Field>
-        <Field label="Follow-up date" error={form.errors.followUpDate} hint="Optional. Shows on the dashboard until done.">
+        <Field
+          label="Follow-up date"
+          error={form.errors.followUpDate}
+          hint="Optional. Shows on the dashboard until done."
+        >
           {(props) => (
             <input
               {...props}
               type="date"
               value={form.values.followUpDate}
-              onChange={(event) => form.setField('followUpDate', event.target.value)}
+              onChange={(event) =>
+                form.setField('followUpDate', event.target.value)
+              }
             />
           )}
         </Field>
       </div>
       {form.values.followUpDate && (
         <label className="checkbox">
-          <input type="checkbox" checked={form.values.completed} onChange={(event) => form.setField('completed', event.target.checked)} />
+          <input
+            type="checkbox"
+            checked={form.values.completed}
+            onChange={(event) =>
+              form.setField('completed', event.target.checked)
+            }
+          />
           Follow-up done
         </label>
       )}

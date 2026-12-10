@@ -27,11 +27,14 @@ object PipelineOrdering {
         val moved = moving.withStage(targetStage).let {
             if (stageChanged && !targetStage.isOpen) it.copy(closeDate = today) else it
         }
-        val reorderedTarget = target.toMutableList().apply { add(targetIndex.coerceIn(0, target.size), moved) }
+        val reorderedTarget = target.toMutableList().apply {
+            add(targetIndex.coerceIn(0, target.size), moved)
+        }
         val renumbered = renumber(reorderedTarget) + if (stageChanged) renumber(source) else emptyList()
         val original = deals.associateBy { it.id }
         return renumbered.filter { it != original[it.id] }
     }
 
-    private fun renumber(column: List<Deal>): List<Deal> = column.mapIndexed { index, deal -> deal.copy(position = index) }
+    private fun renumber(column: List<Deal>): List<Deal> =
+        column.mapIndexed { index, deal -> deal.copy(position = index) }
 }

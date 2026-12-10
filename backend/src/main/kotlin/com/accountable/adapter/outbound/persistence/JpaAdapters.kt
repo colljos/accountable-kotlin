@@ -30,7 +30,13 @@ class JpaOrganizationRepository(private val organizations: OrganizationJpaReposi
 
     override fun save(organization: Organization): Organization {
         val saved = organizations.save(
-            OrganizationEntity(organization.id, organization.name, organization.website, organization.industry, organization.notes),
+            OrganizationEntity(
+                organization.id,
+                organization.name,
+                organization.website,
+                organization.industry,
+                organization.notes,
+            ),
         )
         return organization.copy(id = saved.id)
     }
@@ -150,9 +156,11 @@ class JpaActivityRepository(
 ) : ActivityRepository {
     override fun findById(id: Long): Activity? = activities.findById(id).getOrNull()?.toDomain()
 
-    override fun findByContactId(contactId: Long): List<Activity> = activities.findByContactId(contactId).map { it.toDomain() }
+    override fun findByContactId(contactId: Long): List<Activity> =
+        activities.findByContactId(contactId).map { it.toDomain() }
 
-    override fun findByDealId(dealId: Long): List<Activity> = activities.findByDealId(dealId).map { it.toDomain() }
+    override fun findByDealId(dealId: Long): List<Activity> =
+        activities.findByDealId(dealId).map { it.toDomain() }
 
     override fun findOpenFollowUps(): List<Activity> =
         activities.findByFollowUpDateIsNotNullAndCompletedFalse().map { it.toDomain() }

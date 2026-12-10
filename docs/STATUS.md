@@ -1,5 +1,13 @@
 The MVP implementation is in place against the Kotlin/Spring Boot plan, using Mockup 2, Northstar, as the dashboard and pipeline direction. Organizations, contacts, deals, activities, the dashboard, and the six-stage pipeline are implemented with local persistence. The full automated suite passes; the visual comparison to Northstar is complete, with Chrome screenshots at `docs/mockups/02-northstar-live-dashboard.png` and `docs/mockups/02-northstar-live-pipeline.png`. The final product-owner walkthrough and a manual backup/restore rehearsal remain part of acceptance.
 
+Backend Ktlint disables `standard:argument-list-wrapping`, `standard:binary-expression-wrapping`, `standard:blank-line-before-declaration`, `standard:blank-line-between-when-conditions`, `standard:chain-method-continuation`, `standard:class-signature`, `standard:function-literal`, `standard:function-signature`, `standard:multiline-expression-wrapping`, `standard:parameter-list-wrapping`, `standard:property-wrapping`, `standard:when-entry-bracing`, and `standard:wrapping` to preserve the existing Kotlin formatting; rule-generated constructor wrapping, braces, blank lines, and other wrapping have been rolled back in affected backend sources.
+
+Backend Detekt allows up to three return statements in a method through the `style.ReturnCount.max` setting.
+
+Backend Detekt excludes test sources from the `LongMethod` rule while keeping the rule active for production code.
+
+Backend Detekt excludes test sources from `MaxLineLength`; production violations are fixed without disabling the rule.
+
 Dark mode is implemented with a persistent accessible toggle, centralized light and dark tokens, and unit and browser coverage for preferences, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 
 The deployment improvement guide now requires checking review findings against the final tree, including verifying exact deliverable paths and removing stale draft or runner metadata.
@@ -14,6 +22,8 @@ The deployment improvement guide now requires checking review findings against t
 - Run the app with `npm run dev`, then open `http://localhost:5173/` in a browser. The backend listens on port 8080.
 - The app stores data in `backend/data/accountable.mv.db` by default. A new database is filled with sample data once; later starts preserve saved changes.
 - Run `npm test` to execute all frontend unit, backend unit/integration, and Chrome end-to-end suites. They run sequentially, and the command fails if any suite fails. The E2E tests use their own isolated database and do not change the default local data.
+- Run `npm run check` for Prettier, ESLint, TypeScript, frontend unit tests with at least 80% coverage, backend Ktlint/Detekt/JUnit, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without E2E; `npm run format` fixes frontend formatting. Gitleaks must be installed and available on `PATH`; the local git-ignored `.env` is allowlisted.
+- From `backend/`, run `./gradlew check` for Ktlint, Detekt, and JUnit tests, or `./gradlew check-quick` for the static checks without tests.
 
 ### Reset sample data
 
