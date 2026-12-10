@@ -24,7 +24,7 @@ The deployment improvement guide now requires checking review findings against t
 - Run `npm test` to execute all frontend unit, backend unit/integration, and Chrome end-to-end suites. They run sequentially, and the command fails if any suite fails. The E2E tests use their own isolated database and do not change the default local data.
 - Run `npm run check` for Prettier, ESLint, TypeScript, frontend unit tests with at least 80% coverage, backend Ktlint/Detekt/JUnit, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without E2E; `npm run format` fixes frontend formatting. Gitleaks must be installed and available on `PATH`; the local git-ignored `.env` is allowlisted.
 - From `backend/`, run `./gradlew check` for Ktlint, Detekt, and JUnit tests, or `./gradlew check-quick` for the static checks without tests.
-- `npm install` installs Lefthook's pre-commit hook; it formats staged Prettier-supported files and runs frontend lint/typecheck plus Gitleaks, without tests. Junie Stop and PreToolUse hooks are in `.junie/config.json`; load it explicitly and set `JUNIE_STOP_HOOK_BLOCK_CAP=1` to cap a task at one blocked submission.
+- `npm install` installs Lefthook's pre-commit hook; it formats staged Prettier-supported files and runs frontend lint/typecheck plus Gitleaks, without tests. Junie Stop and PreToolUse hooks are in `.junie/config.json`; launch with `JUNIE_STOP_HOOK_BLOCK_CAP=1 junie --config-location .junie/config.json` to load them and cap a task at one blocked submission.
 
 ### Reset sample data
 
