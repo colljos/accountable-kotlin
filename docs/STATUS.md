@@ -27,6 +27,13 @@ The deployment improvement guide now requires classifying each finding as fixed,
 - From `backend/`, run `./gradlew check` for Ktlint, Detekt, and JUnit tests, or `./gradlew check-quick` for the static checks without tests.
 - `npm install` installs Lefthook's pre-commit hook; it formats staged Prettier-supported files and runs frontend lint/typecheck plus Gitleaks, without tests. Junie Stop and PreToolUse hooks are in `.junie/config.json`; launch with `JUNIE_STOP_HOOK_BLOCK_CAP=1 junie --config-location .junie/config.json` to load them and cap a task at one blocked submission.
 
+### Subagents
+
+Claude Code has two project subagents in `.claude/agents/`, both on Sonnet. Claude Code loads new subagents when a session starts.
+
+- `reviewer` reviews a branch's changes against `docs/REVIEW.md` and reports its findings by severity, changing nothing. A PreToolUse hook in its file, `scripts/reviewer-read-only.mjs`, blocks any Bash command that isn't read-only, such as a commit, a redirect to a file, or `find -exec`. It also blocks `$'...'` and `$"..."` quoting, which could hide a command from its parser. It fails closed: a tool call it can't read, an error in the hook, a missing script or a missing `node` all block the command.
+- `ui-check` opens the running app (`npm run dev`) with the Playwright MCP server and screenshots each page in light and dark mode into the git-ignored `.playwright-mcp/`. It checks the pages against the brand skill and `docs/spec.md` and reports anything off-brand or broken. It has no edit tools and leaves the app's data as it was.
+
 ### Reset sample data
 
 Run `npm run seed` to replace the local database contents with the sample data. This removes the current CRM records; back up the database first if you need to keep them.
