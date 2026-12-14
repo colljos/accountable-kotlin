@@ -14,7 +14,7 @@ The deployment improvement guide now requires classifying each finding as fixed,
 
 ### Documentation
 
-`docs/spec.md` is the authoritative description of the current product. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders. `docs/STANDARDS.md` defines coding standards and is referenced by the contributor and review guidance.
+`docs/spec.md` is the authoritative summary of the current product: the rules that apply across it and an index of one file per product area in `docs/specs/` (dashboard, organizations, contacts, deals, pipeline, activities, design and theme, platform). The summary and the area files together are the specification; a change reads the summary and the area files it touches, and updates the ones it affects. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders. `docs/STANDARDS.md` defines coding standards and is referenced by the contributor and review guidance.
 
 ### Run and test
 

@@ -4,7 +4,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to start
 
-- Read `docs/spec.md` first. It is the authoritative description of the product as it stands today.
+- Read `docs/spec.md` first. It is the summary of the product as it stands today: the rules that apply across the product, and an index of the area files in `docs/specs/`, one per product area. The summary and the area files together are the authoritative specification.
+- Then read only the area files the current change touches, such as `docs/specs/deals.md` for a change to deals.
+- Keep the specification up to date in the same change: a change that alters the product updates `docs/spec.md` and every area file it affects. A rule that applies across the product goes in `docs/spec.md`; any other rule goes in its area file. A new area gets its own file in `docs/specs/` and a row in the index in `docs/spec.md`.
 - For the current branch, read only `docs/changes/<branch name>/intent.md` and `docs/changes/<branch name>/plan.md`. Each change has its own folder under `docs/changes/`; do not read other change folders.
 - Follow the coding standards in `docs/STANDARDS.md`.
 - `docs/TECH_STACK.md`: the stack

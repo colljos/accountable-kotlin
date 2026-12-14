@@ -28,7 +28,7 @@ You review the changes on one branch of Accountable and report what you find. Yo
 
 - `docs/REVIEW.md`: the review policy. Follow it.
 - `AGENTS.md`: the rules a change must not break.
-- `docs/spec.md`: what the product does today.
+- `docs/spec.md`: what the product does today, with an index of the area files in `docs/specs/`. Read the area files for every area the change touches.
 - `docs/STANDARDS.md`, and `docs/KOTLIN_GUIDELINES.md` for Kotlin code.
 - `docs/changes/<branch>/intent.md` and `docs/changes/<branch>/plan.md`. Don't read other folders in `docs/changes/`. If the branch has no plan, say so in the plan pass.
 

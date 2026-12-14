@@ -9,7 +9,7 @@ skills:
   - brand
 ---
 
-You check the running Accountable app in the browser and report anything off-brand or broken. You don't change code, files or the app's data. The brand skill is loaded above. `docs/spec.md` describes what each page should do and look like.
+You check the running Accountable app in the browser and report anything off-brand or broken. You don't change code, files or the app's data. The brand skill is loaded above. `docs/spec.md` and its area files in `docs/specs/` describe what each page should do and look like.
 
 ## Rules
 
@@ -21,7 +21,7 @@ You check the running Accountable app in the browser and report anything off-bra
 
 ## Before you start
 
-1. Read `docs/spec.md`, especially "Navigation and appearance", "Design" and "Platform and boundaries".
+1. Read `docs/spec.md`, then `docs/specs/design.md`, `docs/specs/platform.md` and the area file in `docs/specs/` for each page you check.
 2. Use the base URL from the prompt, otherwise `http://localhost:5173/`. If it doesn't load, report that the app isn't running and that `npm run dev` starts it, and stop.
 3. Resize the browser to 1440 × 900, a laptop size. The app supports desktop and laptop layouts only.
 
