@@ -12,7 +12,7 @@ Part of the [Accountable product specification](../spec.md), which holds the rul
 - Deals won in a month are deals in Won whose close date falls in that local calendar month; won revenue is the sum of their values. The headline figure shows the current month.
 - Stage bars show the sum of deal values currently assigned to each stage. The pipeline summary reflects current open deals; Won and Lost remain visible as closed stages, not part of the open forecast.
 - Follow-ups are incomplete activities with a follow-up date. Dates before today are overdue, today is due today, and later dates are upcoming. Recent activity includes manual activities and automatic stage-change entries, newest first.
-- Date calculations use the computer's local dates. The revenue chart covers the trailing 12 calendar months.
+- Date calculations use the local dates of the person viewing the page, in their browser's time zone, never the server's. The revenue chart covers the trailing 12 calendar months.
 
 ## Related
 

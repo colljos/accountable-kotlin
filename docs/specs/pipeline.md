@@ -4,7 +4,7 @@ Part of the [Accountable product specification](../spec.md), which holds the rul
 
 ## Pipeline board
 
-- **Pipeline:** Board with one column for each fixed stage, in this order: New, Qualified, Proposal, Negotiation, Won, Lost. Cards can be dragged between columns to change stage and within a column to reorder. The dropped order persists across reloads. A deal can be added directly to a column at that stage. The board shows open-deal value and expected revenue; open-stage totals appear per column. Won and Lost deals are excluded from open-pipeline totals.
+- **Pipeline:** Board with one column for each fixed stage, in this order: New, Qualified, Proposal, Negotiation, Won, Lost. Cards can be dragged between columns to change stage and within a column to reorder. The dropped order persists across reloads and is the same for everyone. A deal can be added directly to a column at that stage. The board shows open-deal value and expected revenue; open-stage totals appear per column. Won and Lost deals are excluded from open-pipeline totals.
 
 ## Deals on the board
 
