@@ -9,6 +9,9 @@ import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { readThemeChoice, showTheme } from './lib/theme';
+
+showTheme(readThemeChoice());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

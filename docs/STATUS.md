@@ -22,15 +22,20 @@ Phase 1 was checked by hand: the built image ran against Supabase with `npm run 
 
 Phase 2 of 3, search, is built:
 
-- The top bar has the Accountable name and the navigation on the left, then the search box and, until phase 3, the Dark mode button on the right. The "Saved" note is gone from the top bar; the pipeline board says "Saved" after a move.
+- The top bar has the Accountable name and the navigation on the left, then the search box on the right. The "Saved" note is gone from the top bar; the pipeline board says "Saved" after a move.
 - `GET /api/search?q=` finds organizations, contacts and deals whose name contains the text, in any case: up to five of each, A to Z, ignoring case. Spaces around the text are ignored, blank text finds nothing without asking the database, and text over 100 characters is refused. `%`, `_` and `\` match themselves.
 - The search box shows results as you type, grouped by type, with the organization beside each contact and deal. The arrow keys move through them, Enter or a click opens one and clears the box, and Escape or a click elsewhere closes them.
 
 Phase 2 was checked by hand through the built image against Supabase: a name typed in a different case is found, and `%` matches only itself on Postgres.
 
-Phase 3, the user menu and theme choice, is next.
+Phase 3 of 3, the user menu and theme choice, is built:
 
-Dark mode is implemented with a persistent accessible toggle, centralized light and dark tokens, and unit and browser coverage for preferences, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes are saved under `docs/changes/dark-mode/`; `npm run check` passes.
+- The top bar ends with a round button showing the signed-in person's initials, from their display name or, without one, their email. It opens a menu with their name and email, the theme choice and Sign out. It works with the mouse and the keyboard; Escape closes it and puts the focus back on the button, and a click or the focus going elsewhere closes it.
+- The theme is Light, Dark or System, and Light is the default. System follows the device's setting and changes with it without a reload. The choice is kept in browser storage under the same key the old Dark mode button used, so a saved choice carries over, and it applies before the first render, so the sign-in screen uses it too. The Dark mode button is gone.
+
+Still to do for phase 3: run `npm run check` once with `.env` moved aside; push the branch and see CI pass; check the built image against Supabase with `npm run start:docker` (sign in, search, the menu, the theme, sign out); check the live database read-only; and run ui-check against `npm run dev:local` in light and dark mode.
+
+Dark mode is implemented with centralized light and dark tokens, chosen in the user menu since the multi-user change, with unit and browser coverage for the choice, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes, taken before the multi-user change, are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 
 The deployment improvement guide now requires classifying each finding as fixed, open, or unverified against the final tree, checking relevant test coverage, and verifying exact deliverable paths and stale draft or runner metadata. The deal form still lists contacts across organizations, confirming that bug remains open. The pipeline E2E test moves a deal into a populated column but does not assert that all cards remain separately visible, so the reported overlap remains unverified.
 

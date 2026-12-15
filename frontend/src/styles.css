@@ -320,21 +320,6 @@ textarea {
   margin-left: auto;
 }
 
-.theme-toggle {
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 11px;
-  background: var(--surface-subtle);
-  color: var(--ink);
-  font: 600 12px var(--sans);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.theme-toggle:hover {
-  background: var(--surface-active);
-}
-
 .main {
   padding: 32px 46px 48px;
   max-width: 1600px;

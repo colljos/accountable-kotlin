@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { SearchBox } from './SearchBox';
-
-const THEME_STORAGE_KEY = 'accountable-theme';
+import { UserMenu } from './UserMenu';
 
 const NAVIGATION = [
   { to: '/', label: 'Dashboard', end: true },
@@ -13,22 +11,6 @@ const NAVIGATION = [
 ];
 
 export function Layout() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark'
-      ? 'dark'
-      : 'light',
-  );
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
-  function toggleTheme() {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
-    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    setTheme(nextTheme);
-  }
-
   return (
     <div className="app">
       <header className="masthead">
@@ -47,14 +29,7 @@ export function Layout() {
         </nav>
         <div className="mast-right">
           <SearchBox />
-          <button
-            type="button"
-            className="theme-toggle"
-            aria-pressed={theme === 'dark'}
-            onClick={toggleTheme}
-          >
-            Dark mode
-          </button>
+          <UserMenu />
         </div>
       </header>
       <main className="main">

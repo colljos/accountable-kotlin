@@ -1,0 +1,102 @@
+.user-menu {
+  position: relative;
+}
+
+/* A circle like the avatar in Mockup 2. */
+.user-menu-button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-avatar);
+  color: var(--ink);
+  font: 700 11px var(--sans);
+  letter-spacing: 0.3px;
+  cursor: pointer;
+}
+
+.user-menu-button:hover,
+.user-menu-button[aria-expanded='true'] {
+  background: var(--surface-active);
+}
+
+/* Opens just below the top bar, level with the search results. */
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 27px);
+  right: 0;
+  width: 270px;
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow: var(--shadow-modal);
+  z-index: 20;
+}
+
+.user-menu-person strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-person span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-theme {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.user-menu-theme legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--eyebrow-ink);
+}
+
+.theme-choice {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-subtle);
+}
+
+.theme-choice label {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 7px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-choice label:has(input:checked) {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-segmented);
+}
+
+.theme-choice label:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+}
+
+.user-menu-sign-out {
+  justify-content: center;
+}

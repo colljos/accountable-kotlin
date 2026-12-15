@@ -17,7 +17,8 @@ You check the running Accountable app in the browser and report anything off-bra
 - **Leave the data as you found it.** Open add and edit dialogs to look at them, then cancel. Don't save a form, delete a record or drag a pipeline card: each one writes to the database.
 - **Sign in only as the test user** of local test mode: email `test.user@example.com`, password `accountable-test`. If the sign-in screen asks for anything else, or the app is running against Supabase, say so and stop.
 - **Only read the page with `browser_evaluate`**, for computed fonts, colours, sizes and contrast. Never call the API or change the page with it.
-- **Put the theme back** to the mode you found it in when you finish. The app keeps the choice in browser storage.
+- **Put the theme back** to the choice you found in the user menu when you finish. The app keeps the choice in browser storage.
+- **Don't sign out** until you have finished, and leave the search box empty. Searching only reads, so you may type into it to look at its results.
 - **Don't start the app.** If it isn't running, say so and stop.
 
 ## Before you start
@@ -29,17 +30,17 @@ You check the running Accountable app in the browser and report anything off-bra
 
 ## Which pages
 
-Every page reachable from the persistent navigation and any menu in it, plus one record's detail view in each section that has one, and one add dialog. If the prompt names pages, check only those.
+Every page reachable from the persistent navigation, plus one record's detail view in each section that has one, one add dialog, the search results, and the user menu open. If the prompt names pages, check only those.
 
 ## For each page, in light mode and then in dark mode
 
-Switch modes with the toggle in the navigation. The app ignores the device theme, so `browser_emulate_media` won't switch it.
+Switch modes in the user menu: open it with the round initials button at the right of the top bar, then choose Light or Dark under Theme. The app follows the device's setting only when System is chosen, so choose Light or Dark rather than using `browser_emulate_media`.
 
 1. Navigate to the page and wait until it has finished loading.
 2. Take a full-page screenshot: `.playwright-mcp/<page>-<light|dark>.png`. Look at it.
 3. Read the text and labels with `browser_snapshot`. Check `browser_console_messages` for errors and `browser_network_requests` for failed API calls.
 4. Check it for:
-   - **Broken:** console errors, failed requests, a blank page or one stuck loading, an error state where data should be, overlapping or cut-off elements, sideways scrolling at 1440 px, unreadable text, a part the spec describes that is missing, or a theme toggle missing from the navigation.
+   - **Broken:** console errors, failed requests, a blank page or one stuck loading, an error state where data should be, overlapping or cut-off elements, sideways scrolling at 1440 px, unreadable text, a part the spec describes that is missing, or a search box or initials button missing from the top bar.
    - **Off-brand fonts:** Instrument Sans for headings and body, Instrument Serif only for accents, JetBrains Mono for numbers and identifiers. Confirm with `getComputedStyle` rather than by eye.
    - **Off-brand colours and surfaces:** the page background, panels and cards (white in light mode and black in dark mode, rounded, with no outline) and ink as the brand skill gives them. Chart series and stages in the order Sea Green, Marigold, Coral, then Cerulean and Raspberry. Small Sea Green or Marigold text darkened on light backgrounds and lightened on dark ones. No border on one edge of a panel, no single-line rule across the top of the page, no heavy gradients.
    - **Dark mode:** every part switches, including charts, dialogs and messages. Text contrast is at least 4.5:1, or 3:1 for large text.
