@@ -30,12 +30,20 @@ Phase 2 of 3, search, is built:
 
 Phase 2 was checked by hand through the built image against Supabase: a name typed in a different case is found, and `%` matches only itself on Postgres.
 
-Phase 3 of 3, the user menu and theme choice, is built:
+Phase 3 of 3, the user menu and theme choice, is built and passes `npm run check`:
 
 - The top bar ends with a round button showing the signed-in person's initials, from their display name or, without one, their email. It opens a menu with their name and email, the theme choice and Sign out. It works with the mouse and the keyboard; Escape closes it and puts the focus back on the button, and a click or the focus going elsewhere closes it.
 - The theme is Light, Dark or System, and Light is the default. System follows the device's setting and changes with it without a reload. The choice is kept in browser storage under the same key the old Dark mode button used, so a saved choice carries over, and it applies before the first render, so the sign-in screen uses it too. The Dark mode button is gone.
 
-Still to do for phase 3: run `npm run check` once with `.env` moved aside; push the branch and see CI pass; check the built image against Supabase with `npm run start:docker` (sign in, search, the menu, the theme, sign out); check the live database read-only; and run ui-check against `npm run dev:local` in light and dark mode.
+Row-level security is on for every table, from the Flyway migration `V3__enable_row_level_security.sql`, after Supabase's MCP server flagged it as off on all eight:
+
+- It has no policies. The app connects as the tables' owner, which row-level security doesn't restrict, and Supabase's `anon` and `authenticated` roles already had no access to the schema, so it is a backstop.
+- V3 is in `db/postgresql/`, which only Postgres runs: H2 has no row-level security. `MigrationFilesTest` checks that every table, Flyway's history table included, has it, and that no two migrations share a version.
+- Flyway takes a session lock on Postgres (`spring.flyway.postgresql.transactional-lock=false`). With its default transactional lock, V3 waited forever on Flyway's own history table.
+- Checked on a local Postgres 17.12 in Docker, the version Supabase runs. With the default lock, V3 hung and rolled back cleanly. With the session lock, V3 applied on top of V1, V2 and the sample data, all three applied to an empty database, and a restart found the schema up to date. The owner still reads and writes; a role given the schema and every table saw no rows, and its insert was refused.
+- V3 was applied to Supabase when the built image started against it with `npm run start:docker`.
+
+Phase 3 was checked by hand. `npm run check` passed with `.env` moved aside, and CI passed on the pushed branch. The built image ran against Supabase with `npm run start:docker` and applied V3. Signing in worked, which confirms the Supabase project signs its tokens with ES256, the only algorithm the backend accepts; search, the user menu, the theme choice and signing out worked too. A read-only check of the live database found row-level security on all eight tables, and ui-check passed against `npm run dev:local` in light and dark mode.
 
 Dark mode is implemented with centralized light and dark tokens, chosen in the user menu since the multi-user change, with unit and browser coverage for the choice, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes, taken before the multi-user change, are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 
@@ -98,3 +106,5 @@ When moving a Deal from one stage (source) of the pipeline to the next (destinat
 ### Ideas for Later
 
 In the Dashboard, I would like the "Deal value by stage" graph to be rendered like a funnel (e.g. a funnel chart).
+
+Test the backend against a real Postgres 17, the version Supabase runs, using Testcontainers. Today CI only tests against H2 in PostgreSQL mode, so nothing automatically checks real Postgres. The new tests would apply every migration, including the Postgres-only ones in `db/postgresql/` such as V3's row-level security. They would check Hibernate's schema validation against the result and exercise the persistence adapters, especially search, whose case-insensitive matching and sort order assume H2 and Postgres behave alike. Only these tests would use the container; the end-to-end tests and `npm run dev:local` stay on H2, and the end-to-end tests never use Supabase. This would have caught the V3 hang caused by Flyway's transactional lock, which was only found by hand. It changes `docs/specs/platform.md`, which says tests use in-memory H2 databases, and adds a Testcontainers dependency, so it gets its own change folder.

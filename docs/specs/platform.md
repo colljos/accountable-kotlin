@@ -8,7 +8,7 @@ The product supports US dollars, light and dark modes, and desktop/laptop layout
 
 ## Stack and storage
 
-The frontend uses TypeScript, React, and Vite; the backend uses Kotlin, Spring Boot 4.2, and Spring Web MVC with Gradle Kotlin DSL. The frontend and backend communicate through a JSON REST API. Data is stored in Postgres on Supabase using Spring Data JPA, and sample data is seeded when the database is first created. Flyway migrations create and change the schema when the app starts; Hibernate doesn't change the schema itself. Sign-in uses Supabase Auth, as [Sign-in and users](users.md) describes.
+The frontend uses TypeScript, React, and Vite; the backend uses Kotlin, Spring Boot 4.2, and Spring Web MVC with Gradle Kotlin DSL. The frontend and backend communicate through a JSON REST API. Data is stored in Postgres on Supabase using Spring Data JPA, and sample data is seeded when the database is first created. Flyway migrations create and change the schema when the app starts; Hibernate doesn't change the schema itself. The tables live in their own `accountable` schema, which Supabase's Data API doesn't serve, and every table has row-level security turned on with no policies. The app connects as the tables' owner, which row-level security doesn't restrict; Supabase's API roles would see no rows even if they were given the schema. A migration that adds a table turns row-level security on for that table too. Migrations that only Postgres can run, such as row-level security, live in `db/postgresql/`, which local test mode leaves out. Sign-in uses Supabase Auth, as [Sign-in and users](users.md) describes.
 
 Manual backup and restore steps for the shared database are documented.
 
