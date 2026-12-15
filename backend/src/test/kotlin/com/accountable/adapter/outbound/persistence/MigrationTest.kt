@@ -10,7 +10,8 @@ import kotlin.test.assertTrue
 
 /**
  * The app under test started on an empty in-memory database, so Flyway built it from the migrations, and Hibernate
- * then checked that the schema matches the entities: the app would not have started otherwise.
+ * then checked that the schema matches the entities: the app would not have started otherwise. The tests run in local
+ * test mode on H2, which leaves out the Postgres-only migrations in db/postgresql; MigrationFilesTest checks those.
  */
 class MigrationTest : ApiTestSupport() {
     @Autowired
@@ -28,6 +29,7 @@ class MigrationTest : ApiTestSupport() {
         assertTrue(applied.all { it.state.isApplied && !it.state.isFailed })
         assertTrue(flyway.info().pending().isEmpty())
         assertEquals(listOf("accountable"), flyway.configuration.schemas.toList())
+        assertEquals(listOf("classpath:db/migration"), flyway.configuration.locations.map { it.toString() })
         assertEquals("validate", environment.getProperty("spring.jpa.hibernate.ddl-auto"))
     }
 }
