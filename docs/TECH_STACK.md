@@ -26,7 +26,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 Testing will cover:
 
 1. Unit tests for the frontend, using Vitest
-2. Unit tests for the backend, using Kotlin
+2. Unit tests for the backend, using Kotlin, with coverage measured by JaCoCo, Gradle's built-in coverage plugin
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
 The tests run in local test mode on in-memory databases of their own, so running them never changes your data, never contacts Supabase, and needs no `.env`.

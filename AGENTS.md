@@ -28,7 +28,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## Tests
 
-- Run `npm run check` from the repository root for frontend formatting, linting, typechecking, unit coverage, backend checks, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without end-to-end tests; `npm run format` fixes frontend formatting.
-- Run `./gradlew check` from `backend/` for Ktlint, Detekt, and JUnit tests. `./gradlew check-quick` runs the static checks without tests.
+- Run `npm run check` from the repository root for frontend formatting, linting, typechecking, frontend and backend unit coverage, backend checks, Gitleaks, and Chrome end-to-end tests. Both fail below 80% coverage. `npm run check:quick` runs the same checks without end-to-end tests; `npm run format` fixes frontend formatting.
+- Run `./gradlew check` from `backend/` for Ktlint, Detekt, JUnit tests and JaCoCo coverage. `./gradlew check-quick` runs the static checks without tests. Gradle doesn't re-run tests when nothing has changed; `./gradlew test --rerun` forces it.
 - Run `npm test` from the repository root to execute all frontend unit tests, backend unit/integration tests, and Chrome end-to-end tests. The tests run in local test mode and never contact Supabase.
 - The suites run sequentially; `npm test` fails immediately if any suite fails. Run the full command after changes that affect application behavior.
