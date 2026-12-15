@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { TimelineEntry } from '../api/types';
 import { contacts, contactTimeline, deals } from '../test/fixtures';
-import { fakeApi, renderApp, reply } from '../test/support';
+import { detailValue, fakeApi, renderApp, reply } from '../test/support';
 
 describe('Contact detail', () => {
   it('shows the organization, the deals where the contact is main contact and the timeline newest first', async () => {
@@ -41,6 +41,9 @@ describe('Contact detail', () => {
       'Introductory call.',
     ]);
     expect(items[0]).toHaveTextContent('Overdue');
+    expect(items[0]).toHaveTextContent('Added by Sam Lee');
+    expect(items[1]).toHaveTextContent('Added by Sample data');
+    expect(detailValue('Added by')).toHaveTextContent('Sample data');
   });
 
   it('logs an activity with a follow-up and shows it in the timeline', async () => {

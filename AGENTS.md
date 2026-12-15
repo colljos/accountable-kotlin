@@ -14,6 +14,13 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+## Running the app
+
+- `npm run dev` runs the app against Supabase, with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the git-ignored `.env` (see `.env.example`). Don't read `.env`.
+- `npm run dev:local` runs it in local test mode, without Supabase: sign in as `test.user@example.com` with the password `accountable-test`. Use this for ui-check and for trying changes.
+- `npm run start:docker` builds the Docker image and runs it against Supabase on port 8080, the way Render runs it.
+- `npm run seed` resets the local test-mode data to the sample data. Nothing an agent runs should write to Supabase.
+
 ## Hooks
 
 - `npm install` installs Lefthook. The pre-commit hook formats staged Prettier-supported files, then runs frontend lint, typechecking, and Gitleaks; it does not run tests.
@@ -23,5 +30,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 - Run `npm run check` from the repository root for frontend formatting, linting, typechecking, unit coverage, backend checks, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without end-to-end tests; `npm run format` fixes frontend formatting.
 - Run `./gradlew check` from `backend/` for Ktlint, Detekt, and JUnit tests. `./gradlew check-quick` runs the static checks without tests.
-- Run `npm test` from the repository root to execute all frontend unit tests, backend unit/integration tests, and Chrome end-to-end tests.
+- Run `npm test` from the repository root to execute all frontend unit tests, backend unit/integration tests, and Chrome end-to-end tests. The tests run in local test mode and never contact Supabase.
 - The suites run sequentially; `npm test` fails immediately if any suite fails. Run the full command after changes that affect application behavior.

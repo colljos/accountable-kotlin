@@ -13,6 +13,7 @@ const makeActivity = (overrides: Partial<Activity> = {}): Activity => ({
   completed: false,
   contactId: 11,
   dealId: null,
+  addedBy: 'Sam Lee',
   ...overrides,
 });
 
@@ -119,5 +120,33 @@ describe('Timeline', () => {
     expect(
       screen.getByText('Stage changed automatically.'),
     ).toBeInTheDocument();
+  });
+
+  it('shows who added each activity, but not on stage changes', () => {
+    render(
+      <Timeline
+        entries={[
+          activityEntry(makeActivity({ id: 1, addedBy: 'Sam Lee' })),
+          activityEntry(
+            makeActivity({
+              id: 2,
+              description: 'Imported call.',
+              addedBy: 'Sample data',
+            }),
+          ),
+          stageEntry(),
+        ]}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        onToggleComplete={vi.fn()}
+      />,
+    );
+
+    const items = within(
+      screen.getByRole('list', { name: 'Timeline' }),
+    ).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('Added by Sam Lee');
+    expect(items[1]).toHaveTextContent('Added by Sample data');
+    expect(items[2]).not.toHaveTextContent('Added by');
   });
 });

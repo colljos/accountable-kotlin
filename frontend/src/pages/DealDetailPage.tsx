@@ -123,6 +123,8 @@ export function DealDetailPage() {
             <dd>
               <StageBadge stage={record.stage} />
             </dd>
+            <dt>Added by</dt>
+            <dd>{record.addedBy}</dd>
           </dl>
         </section>
         <ActivityPanel

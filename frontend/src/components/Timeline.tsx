@@ -6,6 +6,7 @@ import {
   formatDateTime,
   todayIso,
 } from '../lib/format';
+import { AddedBy } from './AddedBy';
 import { FollowUpBadge } from './Badges';
 import { EmptyState } from './StateViews';
 
@@ -56,6 +57,7 @@ export function Timeline({
                 <time dateTime={entry.occurredAt}>
                   {formatDateTime(entry.occurredAt)}
                 </time>
+                {activity && <AddedBy name={activity.addedBy} />}
               </div>
               <p>
                 {activity || !entry.fromStage || !entry.toStage

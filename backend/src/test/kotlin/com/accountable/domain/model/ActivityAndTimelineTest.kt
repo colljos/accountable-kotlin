@@ -18,7 +18,10 @@ class ActivityAndTimelineTest {
             followUpDate = followUpDate,
             completed = completed,
             subject = ActivitySubject.OfDeal(1),
+            authorship = Authorship.SAMPLE_DATA,
         )
+
+    private fun entry(activity: Activity) = TimelineEntry.ActivityEntry(activity, "Sam Lee")
 
     @Test
     fun `should mark follow-ups before today overdue, today due today and later upcoming`() {
@@ -41,7 +44,7 @@ class ActivityAndTimelineTest {
         val newer = activity(2, LocalDateTime(2026, 12, 5, 9, 0))
         val change = StageChange(id = 7, dealId = 1, fromStage = DealStage.PROPOSAL, toStage = DealStage.NEGOTIATION, occurredAt = LocalDateTime(2026, 12, 3, 12, 0))
 
-        val timeline = TimelineEntry.newestFirst(listOf(older, newer), listOf(change))
+        val timeline = TimelineEntry.newestFirst(listOf(older, newer).map(::entry), listOf(change))
 
         assertEquals(
             listOf(LocalDateTime(2026, 12, 5, 9, 0), LocalDateTime(2026, 12, 3, 12, 0), LocalDateTime(2026, 12, 1, 9, 0)),
@@ -53,7 +56,7 @@ class ActivityAndTimelineTest {
     @Test
     fun `should put the most recently saved entry first when times are equal`() {
         val at = LocalDateTime(2026, 12, 5, 9, 0)
-        val timeline = TimelineEntry.newestFirst(listOf(activity(1, at), activity(2, at)))
+        val timeline = TimelineEntry.newestFirst(listOf(activity(1, at), activity(2, at)).map(::entry))
         assertEquals(listOf(2L, 1L), timeline.map { it.sequence })
     }
 }

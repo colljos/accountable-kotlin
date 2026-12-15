@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { contacts, dealTimeline, deals, organizations } from '../test/fixtures';
-import { fakeApi, renderApp } from '../test/support';
+import { detailValue, fakeApi, renderApp } from '../test/support';
 
 describe('Deal detail', () => {
   it('shows its relationships, forecast and timeline and explains deletion', async () => {
@@ -34,6 +34,10 @@ describe('Deal detail', () => {
     expect(
       screen.getByText('Moved from Proposal to Negotiation'),
     ).toBeInTheDocument();
+    expect(detailValue('Added by')).toHaveTextContent('Sample data');
+    expect(
+      screen.getByText('Sent route optimisation results.').closest('li'),
+    ).toHaveTextContent('Added by Sam Lee');
 
     await user.click(
       screen.getByRole('button', {

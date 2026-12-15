@@ -28,6 +28,10 @@
   --button-danger-bg: var(--alert-ink);
   --button-danger-ink: #ffffff;
   --button-danger-hover: #9c1f3e;
+  /* Sea Green with Midnight text, in both themes. */
+  --sign-in-button-bg: #06d6a0;
+  --sign-in-button-ink: #073b4c;
+  --sign-in-button-hover: #05c290;
   --surface-subtle: #f2f6f6;
   --surface-hover: #f5f8f8;
   --surface-active: #e7eff0;

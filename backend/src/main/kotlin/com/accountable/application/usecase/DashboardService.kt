@@ -1,5 +1,6 @@
 package com.accountable.application.usecase
 
+import com.accountable.application.port.inbound.Caller
 import com.accountable.application.port.inbound.Dashboard
 import com.accountable.application.port.inbound.DashboardUseCases
 import com.accountable.application.port.inbound.FollowUp
@@ -19,10 +20,11 @@ class DashboardService(
     private val contacts: ContactRepository,
     private val activities: ActivityRepository,
     private val stageChanges: StageChangeRepository,
+    private val addedByNames: AddedByNames,
     private val calendar: LocalCalendar,
 ) : DashboardUseCases {
-    override fun dashboard(): Dashboard {
-        val today = calendar.today()
+    override fun dashboard(caller: Caller): Dashboard {
+        val today = calendar.today(caller.timeZone)
         val allDeals = deals.findAll()
         val dealsById = allDeals.associateBy { it.id }
         val contactNames = contacts.findAll().associate { it.id to it.name }
@@ -36,15 +38,18 @@ class DashboardService(
                 Triple(SubjectType.DEAL, subject.dealId, dealsById[subject.dealId]?.name.orEmpty())
         }
 
-        val followUps = openFollowUps
-            .sortedWith(compareBy({ it.followUpDate }, { it.occurredAt }))
-            .map { activity ->
+        val followUps = addedByNames
+            .entries(openFollowUps.sortedWith(compareBy({ it.followUpDate }, { it.occurredAt })))
+            .map { (activity, addedBy) ->
                 val (type, _, name) = subjectOf(activity.subject)
-                FollowUp(activity, requireNotNull(activity.followUpStatus(today)), type, name)
+                FollowUp(activity, requireNotNull(activity.followUpStatus(today)), type, name, addedBy)
             }
 
         val recentActivity = TimelineEntry
-            .newestFirst(activities.findRecent(RECENT_LIMIT), stageChanges.findRecent(RECENT_LIMIT))
+            .newestFirst(
+                addedByNames.entries(activities.findRecent(RECENT_LIMIT)),
+                stageChanges.findRecent(RECENT_LIMIT),
+            )
             .take(RECENT_LIMIT)
             .map { entry ->
                 when (entry) {

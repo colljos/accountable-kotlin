@@ -55,7 +55,7 @@ export function Layout() {
           </button>
           <span className="saved">
             <i aria-hidden="true" />
-            Saved locally
+            Saved
           </span>
         </div>
       </header>

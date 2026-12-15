@@ -4,6 +4,8 @@ import com.accountable.domain.model.Activity
 import com.accountable.domain.model.Contact
 import com.accountable.domain.model.Deal
 import com.accountable.domain.model.Organization
+import com.accountable.domain.model.Person
+import com.accountable.domain.model.PersonId
 import com.accountable.domain.model.StageChange
 
 interface OrganizationRepository {
@@ -91,6 +93,16 @@ interface StageChangeRepository {
     fun deleteByDealId(dealId: Long): Int
 
     fun deleteAll()
+}
+
+/** The people who sign in, as Accountable last saw them. Records store a person's id, never a copy of their name. */
+interface PersonRepository {
+    fun findById(id: PersonId): Person?
+
+    fun save(person: Person)
+
+    /** The name each of these people is shown by. */
+    fun findNames(ids: Set<PersonId>): Map<PersonId, String>
 }
 
 /** Remembers whether the sample data has been loaded, so a new database is filled only once. */

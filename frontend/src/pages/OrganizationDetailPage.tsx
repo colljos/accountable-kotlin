@@ -88,6 +88,8 @@ export function OrganizationDetailPage() {
             <dd className="notes">
               {record.notes || <span className="muted">No notes</span>}
             </dd>
+            <dt>Added by</dt>
+            <dd>{record.addedBy}</dd>
           </dl>
         </section>
         <section className="panel">

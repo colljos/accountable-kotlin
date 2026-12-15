@@ -1,5 +1,6 @@
 package com.accountable.application.usecase
 
+import com.accountable.application.port.inbound.Caller
 import com.accountable.application.port.inbound.Outcome
 import com.accountable.application.port.inbound.PipelineBoard
 import com.accountable.application.port.inbound.PipelineColumn
@@ -19,9 +20,9 @@ class PipelineService(
     private val transactions: Transactions,
     private val calendar: LocalCalendar,
 ) : PipelineUseCases {
-    override fun board(): PipelineBoard {
+    override fun board(caller: Caller): PipelineBoard {
         val allDeals = deals.findAll()
-        val summaries = dealSummaries.summarize(allDeals).associateBy { it.deal.id }
+        val summaries = dealSummaries.summarize(allDeals, calendar.today(caller.timeZone)).associateBy { it.deal.id }
         val stageTotals = SalesMetrics.stageTotals(allDeals).associateBy { it.stage }
         val columns = DealStage.entries.map { stage ->
             PipelineColumn(
@@ -33,22 +34,28 @@ class PipelineService(
         return PipelineBoard(columns, SalesMetrics.openPipeline(allDeals))
     }
 
-    override fun move(dealId: Long, stage: DealStage, index: Int): Outcome<PipelineBoard> {
+    override fun move(dealId: Long, stage: DealStage, index: Int, caller: Caller): Outcome<PipelineBoard> {
         val deal = deals.findById(dealId) ?: return Outcome.NotFound("Deal $dealId was not found.")
         transactions.inTransaction {
-            val changed = PipelineOrdering.move(deals.findAll(), dealId, stage, index, calendar.today())
-            deals.saveAll(changed)
+            val today = calendar.today(caller.timeZone)
+            val renumbered = PipelineOrdering.move(deals.findAll(), dealId, stage, index, today)
+            // Only the card that was moved counts as changed; the others just shift position around it.
+            deals.saveAll(
+                renumbered.map {
+                    if (it.id == dealId) it.copy(authorship = it.authorship.changed(by = caller.person.id)) else it
+                },
+            )
             if (deal.stage != stage) {
                 stageChanges.save(
                     StageChange(
                         dealId = dealId,
                         fromStage = deal.stage,
                         toStage = stage,
-                        occurredAt = calendar.now(),
+                        occurredAt = calendar.now(caller.timeZone),
                     ),
                 )
             }
         }
-        return Outcome.Success(board())
+        return Outcome.Success(board(caller))
     }
 }

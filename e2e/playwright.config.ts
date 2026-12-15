@@ -2,15 +2,19 @@ import { defineConfig } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repositoryRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
+const e2eDirectory = path.dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = path.resolve(e2eDirectory, "..");
+
+/** The browser state after the setup project signs in as the test user. */
+export const SIGNED_IN_STATE = path.join(
+  e2eDirectory,
+  ".auth",
+  "test-user.json",
 );
 
 export default defineConfig({
-  testDir: path.dirname(fileURLToPath(import.meta.url)),
+  testDir: e2eDirectory,
   rootDir: repositoryRoot,
-  testMatch: "**/*.spec.ts",
   fullyParallel: false,
   workers: 1,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
@@ -23,14 +27,29 @@ export default defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
+  projects: [
+    { name: "sign-in setup", testMatch: "auth.setup.ts" },
+    {
+      // Every spec runs signed in as the test user, unless it says otherwise.
+      name: "chrome",
+      testMatch: "**/*.spec.ts",
+      dependencies: ["sign-in setup"],
+      use: { storageState: SIGNED_IN_STATE },
+    },
+  ],
   webServer: [
     {
+      // Local test mode, on an in-memory database reset to the sample data: the tests never reach Supabase.
       command: "npm run dev:backend",
       cwd: repositoryRoot,
-      url: "http://127.0.0.1:8080/api/dashboard",
+      url: "http://127.0.0.1:8080/config.json",
       env: {
-        ACCOUNTABLE_DATABASE_PATH: "./build/e2e/accountable",
+        SPRING_PROFILES_ACTIVE: "local",
+        ACCOUNTABLE_LOCAL_DATABASE: "mem:e2e;DB_CLOSE_DELAY=-1",
         ACCOUNTABLE_SAMPLE_DATA: "reset",
+        DATABASE_URL: "",
+        SUPABASE_URL: "",
+        SUPABASE_PUBLISHABLE_KEY: "",
       },
       reuseExistingServer: false,
       timeout: 240_000,

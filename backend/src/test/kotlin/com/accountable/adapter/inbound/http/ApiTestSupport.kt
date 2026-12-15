@@ -1,5 +1,7 @@
 package com.accountable.adapter.inbound.http
 
+import com.accountable.adapter.inbound.auth.LocalTokens
+import com.accountable.adapter.inbound.auth.TestUser
 import com.accountable.application.port.inbound.SampleDataUseCases
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -20,7 +22,11 @@ import java.net.http.HttpResponse
 import kotlinx.serialization.json.int as primitiveInt
 import kotlinx.serialization.json.long as primitiveLong
 
-/** Starts the whole app on a random port with its own in-memory database, reset to the sample data before each test. */
+/**
+ * Starts the whole app in local test mode on a random port with its own in-memory database, reset to the sample
+ * data before each test. Every request is signed as the test user and sends a time zone, unless a test says not to.
+ * Every test class shares this one configuration, so Spring starts the app only once.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class ApiTestSupport {
     @Value("\${local.server.port}")
@@ -29,9 +35,16 @@ abstract class ApiTestSupport {
     @Autowired
     private lateinit var sampleData: SampleDataUseCases
 
+    @Autowired
+    lateinit var tokens: LocalTokens
+
     private val http = HttpClient.newHttpClient()
 
-    data class ApiResponse(val status: Int, val body: JsonElement)
+    val testUserToken: String by lazy { tokens.accessToken(TestUser.user) }
+
+    class ApiResponse(val status: Int, val text: String) {
+        val body: JsonElement get() = text.takeIf { it.isNotBlank() }?.let(Json::parseToJsonElement) ?: JsonNull
+    }
 
     @BeforeEach
     fun resetToSampleData() = sampleData.reset()
@@ -44,15 +57,27 @@ abstract class ApiTestSupport {
 
     fun delete(path: String) = send("DELETE", path)
 
-    fun send(method: String, path: String, body: String? = null): ApiResponse {
+    fun send(
+        method: String,
+        path: String,
+        body: String? = null,
+        token: String? = testUserToken,
+        timeZone: String? = TIME_ZONE,
+    ): ApiResponse {
         val request = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
             .header("Content-Type", "application/json")
             .header("Accept", "application/json")
+            .apply { token?.let { header("Authorization", "Bearer $it") } }
+            .apply { timeZone?.let { header("X-Time-Zone", it) } }
             .method(method, body?.let(HttpRequest.BodyPublishers::ofString) ?: HttpRequest.BodyPublishers.noBody())
             .build()
         val response = http.send(request, HttpResponse.BodyHandlers.ofString())
-        val json = response.body().takeIf { it.isNotBlank() }?.let(Json::parseToJsonElement) ?: JsonNull
-        return ApiResponse(response.statusCode(), json)
+        return ApiResponse(response.statusCode(), response.body())
+    }
+
+    companion object {
+        /** The sample data is dated in UTC, so the tests ask for the dashboard in UTC too. */
+        const val TIME_ZONE = "UTC"
     }
 
     operator fun JsonElement.get(key: String): JsonElement = jsonObject.getValue(key)

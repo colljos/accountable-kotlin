@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-// The dev server sends /api requests to the Spring backend. The end-to-end tests point both at their own ports.
+// The dev server sends the API, the client settings and, in local test mode, the stand-in for Supabase Auth to the
+// Spring backend. The end-to-end tests point both at their own ports.
 const apiTarget = process.env.ACCOUNTABLE_API_URL ?? 'http://localhost:8080';
 const port = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
 
@@ -12,6 +13,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': apiTarget,
+      '/auth/v1': apiTarget,
+      '/config.json': apiTarget,
     },
   },
   test: {

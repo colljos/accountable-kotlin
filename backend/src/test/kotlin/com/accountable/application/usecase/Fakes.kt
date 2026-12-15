@@ -1,19 +1,25 @@
 package com.accountable.application.usecase
 
+import com.accountable.application.port.inbound.Caller
 import com.accountable.application.port.outbound.ActivityRepository
 import com.accountable.application.port.outbound.ContactRepository
 import com.accountable.application.port.outbound.DealRepository
 import com.accountable.application.port.outbound.OrganizationRepository
+import com.accountable.application.port.outbound.PersonRepository
 import com.accountable.application.port.outbound.SampleDataState
 import com.accountable.application.port.outbound.StageChangeRepository
 import com.accountable.application.port.outbound.Transactions
 import com.accountable.domain.model.Activity
 import com.accountable.domain.model.ActivitySubject
+import com.accountable.domain.model.Authorship
 import com.accountable.domain.model.Contact
 import com.accountable.domain.model.Deal
 import com.accountable.domain.model.Organization
+import com.accountable.domain.model.Person
+import com.accountable.domain.model.PersonId
 import com.accountable.domain.model.StageChange
 import kotlinx.datetime.TimeZone
+import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -104,6 +110,20 @@ class FakeStageChangeRepository :
     override fun deleteByDealId(dealId: Long) = removeWhere { it.dealId == dealId }
 }
 
+class FakePersonRepository : PersonRepository {
+    val people = linkedMapOf<PersonId, Person>()
+    var saves = 0
+
+    override fun findById(id: PersonId) = people[id]
+
+    override fun save(person: Person) {
+        saves++
+        people[person.id] = person
+    }
+
+    override fun findNames(ids: Set<PersonId>) = ids.mapNotNull(people::get).associate { it.id to it.name }
+}
+
 class FakeSampleDataState : SampleDataState {
     var seeded = false
 
@@ -122,23 +142,39 @@ class FixedClock(private val instant: Instant) : Clock {
     override fun now(): Instant = instant
 }
 
-/** All fakes wired together, with the clock fixed at 3 pm UTC on 9 December 2026. */
+/** All fakes wired together, with the clock fixed at 3 pm UTC on 9 December 2026 unless a test sets another time. */
 class TestWorld(now: Instant = Instant.parse("2026-12-09T15:00:00Z")) {
+    val person = Person(PersonId(UUID.fromString("5d6f4c2e-8a1b-4c3d-9e0f-123456789abc")), "Sam Lee", "sam.lee@example.com")
+
+    /** The person using the use cases, with a UTC calendar. Signing in has remembered them. */
+    val caller = Caller(person, TimeZone.UTC)
+
+    /** Who a test's new records say added them. The use cases replace it with the caller anyway. */
+    val authorship = Authorship.addedBy(person.id)
+
+    fun callerIn(zone: String) = Caller(person, TimeZone.of(zone))
+
     val organizations = FakeOrganizationRepository()
     val contacts = FakeContactRepository()
     val deals = FakeDealRepository()
     val activities = FakeActivityRepository()
     val stageChanges = FakeStageChangeRepository()
     val sampleDataState = FakeSampleDataState()
-    val calendar = LocalCalendar(FixedClock(now), TimeZone.UTC)
-    private val dealSummaries = DealSummaries(organizations, contacts, calendar)
+    val people = FakePersonRepository().apply { save(person) }
+    val calendar = LocalCalendar(FixedClock(now))
+    private val addedByNames = AddedByNames(people)
+    private val dealSummaries = DealSummaries(organizations, contacts, addedByNames)
 
-    val organizationService = OrganizationService(organizations, contacts, deals, dealSummaries, DirectTransactions)
-    val contactService = ContactService(contacts, organizations, deals, activities, dealSummaries, DirectTransactions)
-    val dealService = DealService(deals, organizations, contacts, activities, stageChanges, dealSummaries, DirectTransactions, calendar)
-    val activityService = ActivityService(activities, contacts, deals)
+    val organizationService =
+        OrganizationService(organizations, contacts, deals, dealSummaries, addedByNames, DirectTransactions, calendar)
+    val contactService =
+        ContactService(contacts, organizations, deals, activities, dealSummaries, addedByNames, DirectTransactions, calendar)
+    val dealService = DealService(
+        deals, organizations, contacts, activities, stageChanges, dealSummaries, addedByNames, DirectTransactions, calendar,
+    )
+    val activityService = ActivityService(activities, contacts, deals, addedByNames)
     val pipelineService = PipelineService(deals, stageChanges, dealSummaries, DirectTransactions, calendar)
-    val dashboardService = DashboardService(deals, contacts, activities, stageChanges, calendar)
+    val dashboardService = DashboardService(deals, contacts, activities, stageChanges, addedByNames, calendar)
     val sampleDataService = SampleDataService(
         organizations, contacts, deals, activities, stageChanges, sampleDataState, DirectTransactions, calendar,
     )

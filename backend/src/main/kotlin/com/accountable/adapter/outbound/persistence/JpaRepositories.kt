@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
 
 interface OrganizationJpaRepository : JpaRepository<OrganizationEntity, Long>
 
@@ -59,5 +60,7 @@ interface StageChangeJpaRepository : JpaRepository<StageChangeEntity, Long> {
     @Query("delete from StageChangeEntity s where s.dealId = :dealId")
     fun deleteByDealId(@Param("dealId") dealId: Long): Int
 }
+
+interface PersonJpaRepository : JpaRepository<PersonEntity, UUID>
 
 interface AppStateJpaRepository : JpaRepository<AppStateEntity, String>

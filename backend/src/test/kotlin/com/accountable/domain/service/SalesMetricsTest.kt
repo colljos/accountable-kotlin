@@ -3,6 +3,7 @@ package com.accountable.domain.service
 import com.accountable.domain.model.Activity
 import com.accountable.domain.model.ActivitySubject
 import com.accountable.domain.model.ActivityType
+import com.accountable.domain.model.Authorship
 import com.accountable.domain.model.Deal
 import com.accountable.domain.model.DealStage
 import kotlinx.datetime.LocalDate
@@ -15,7 +16,7 @@ class SalesMetricsTest {
     private var nextId = 1L
 
     private fun deal(stage: DealStage, valueUsd: Long, closeDate: LocalDate = today, probability: Int = stage.defaultProbability) =
-        Deal(id = nextId++, name = "Deal $nextId", stage = stage, valueUsd = valueUsd, probability = probability, closeDate = closeDate)
+        Deal(id = nextId++, name = "Deal $nextId", stage = stage, valueUsd = valueUsd, probability = probability, closeDate = closeDate, authorship = Authorship.SAMPLE_DATA)
 
     @Test
     fun `should total open pipeline and expected revenue from open stages only`() {
@@ -98,6 +99,7 @@ class SalesMetricsTest {
             followUpDate = date,
             completed = completed,
             subject = ActivitySubject.OfContact(1),
+            authorship = Authorship.SAMPLE_DATA,
         )
         val activities = listOf(
             followUp(LocalDate(2026, 12, 7)),

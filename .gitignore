@@ -24,6 +24,8 @@ playwright-report/
 playwright/.cache/
 blob-report/
 .playwright-mcp/
+# The end-to-end tests' saved sign-in
+e2e/.auth/
 
 # Python (backend, uv)
 .venv/

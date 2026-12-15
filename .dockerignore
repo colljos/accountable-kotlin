@@ -1,0 +1,15 @@
+# Secrets stay out of the image: Render and npm run start:docker pass the settings when the container starts.
+.env
+.env.*
+!.env.example
+.git
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.gradle
+**/.kotlin
+backend/data
+e2e/.auth
+playwright-report
+test-results

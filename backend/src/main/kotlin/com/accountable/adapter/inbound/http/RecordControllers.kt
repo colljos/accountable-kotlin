@@ -1,8 +1,10 @@
 package com.accountable.adapter.inbound.http
 
+import com.accountable.application.port.inbound.Caller
 import com.accountable.application.port.inbound.ContactUseCases
 import com.accountable.application.port.inbound.DealUseCases
 import com.accountable.application.port.inbound.OrganizationUseCases
+import com.accountable.domain.model.Authorship
 import com.accountable.domain.model.Contact
 import com.accountable.domain.model.Deal
 import com.accountable.domain.model.Organization
@@ -22,37 +24,42 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/organizations")
 class OrganizationController(private val organizations: OrganizationUseCases) {
     @GetMapping
-    fun list(): List<OrganizationDto> =
-        organizations.list().map { it.organization.toDto(it.contactCount, it.dealCount) }
+    fun list(): List<OrganizationDto> = organizations.list().map { it.toDto() }
 
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): OrganizationDetailDto {
-        val detail = organizations.get(id).orThrow()
+    fun get(@PathVariable id: Long, caller: Caller): OrganizationDetailDto {
+        val detail = organizations.get(id, caller).orThrow()
         return OrganizationDetailDto(
-            organization = detail.organization.toDto(detail.contacts.size, detail.deals.size),
+            organization = detail.summary.toDto(),
             contacts = detail.contacts.map { it.toDto() },
             deals = detail.deals.map { it.toDto() },
         )
     }
 
     @PostMapping
-    fun create(@RequestBody request: OrganizationRequest): ResponseEntity<OrganizationDto> {
-        val created = organizations.create(request.toDomain()).orThrow()
-        return ResponseEntity.status(HttpStatus.CREATED).body(created.toDto(0, 0))
+    fun create(@RequestBody request: OrganizationRequest, caller: Caller): ResponseEntity<OrganizationDto> {
+        val created = organizations.create(request.toDomain(caller), caller).orThrow()
+        return ResponseEntity.status(HttpStatus.CREATED).body(created.toDto())
     }
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @RequestBody request: OrganizationRequest): OrganizationDto {
-        organizations.update(id, request.toDomain()).orThrow()
-        return get(id).organization
+    fun update(@PathVariable id: Long, @RequestBody request: OrganizationRequest, caller: Caller): OrganizationDto {
+        organizations.update(id, request.toDomain(caller), caller).orThrow()
+        return get(id, caller).organization
     }
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: Long): OrganizationDeletionDto =
-        organizations.delete(id).orThrow().let { OrganizationDeletionDto(it.unlinkedContacts, it.unlinkedDeals) }
+    fun delete(@PathVariable id: Long, caller: Caller): OrganizationDeletionDto =
+        organizations.delete(id, caller).orThrow()
+            .let { OrganizationDeletionDto(it.unlinkedContacts, it.unlinkedDeals) }
 
-    private fun OrganizationRequest.toDomain() =
-        Organization(name = name.trim(), website = website.trim(), industry = industry.trim(), notes = notes.trim())
+    private fun OrganizationRequest.toDomain(caller: Caller) = Organization(
+        name = name.trim(),
+        website = website.trim(),
+        industry = industry.trim(),
+        notes = notes.trim(),
+        authorship = Authorship.addedBy(caller.person.id),
+    )
 }
 
 @RestController
@@ -62,8 +69,8 @@ class ContactController(private val contacts: ContactUseCases) {
     fun list(): List<ContactDto> = contacts.list().map { it.toDto() }
 
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): ContactDetailDto {
-        val detail = contacts.get(id).orThrow()
+    fun get(@PathVariable id: Long, caller: Caller): ContactDetailDto {
+        val detail = contacts.get(id, caller).orThrow()
         return ContactDetailDto(
             contact = detail.summary.toDto(),
             deals = detail.deals.map { it.toDto() },
@@ -72,24 +79,26 @@ class ContactController(private val contacts: ContactUseCases) {
     }
 
     @PostMapping
-    fun create(@RequestBody request: ContactRequest): ResponseEntity<ContactDto> =
-        ResponseEntity.status(HttpStatus.CREATED).body(contacts.create(request.toDomain()).orThrow().toDto())
+    fun create(@RequestBody request: ContactRequest, caller: Caller): ResponseEntity<ContactDto> =
+        ResponseEntity.status(HttpStatus.CREATED)
+            .body(contacts.create(request.toDomain(caller), caller).orThrow().toDto())
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @RequestBody request: ContactRequest): ContactDto =
-        contacts.update(id, request.toDomain()).orThrow().toDto()
+    fun update(@PathVariable id: Long, @RequestBody request: ContactRequest, caller: Caller): ContactDto =
+        contacts.update(id, request.toDomain(caller), caller).orThrow().toDto()
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: Long): ContactDeletionDto =
-        ContactDeletionDto(contacts.delete(id).orThrow().deletedActivities)
+    fun delete(@PathVariable id: Long, caller: Caller): ContactDeletionDto =
+        ContactDeletionDto(contacts.delete(id, caller).orThrow().deletedActivities)
 
-    private fun ContactRequest.toDomain() = Contact(
+    private fun ContactRequest.toDomain(caller: Caller) = Contact(
         name = name.trim(),
         email = email.trim(),
         phone = phone.trim(),
         jobTitle = jobTitle.trim(),
         organizationId = organizationId,
         status = status,
+        authorship = Authorship.addedBy(caller.person.id),
     )
 }
 
@@ -97,33 +106,33 @@ class ContactController(private val contacts: ContactUseCases) {
 @RequestMapping("/api/deals")
 class DealController(private val deals: DealUseCases) {
     @GetMapping
-    fun list(): List<DealDto> = deals.list().map { it.toDto() }
+    fun list(caller: Caller): List<DealDto> = deals.list(caller).map { it.toDto() }
 
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): DealDetailDto {
-        val detail = deals.get(id).orThrow()
+    fun get(@PathVariable id: Long, caller: Caller): DealDetailDto {
+        val detail = deals.get(id, caller).orThrow()
         return DealDetailDto(
             deal = detail.summary.toDto(),
-            organization = detail.organization?.toDto(contactCount = 0, dealCount = 0),
+            organization = detail.organization?.toDto(),
             mainContact = detail.mainContact?.toDto(),
             timeline = detail.timeline.map { it.toDto() },
         )
     }
 
     @PostMapping
-    fun create(@RequestBody request: DealRequest): ResponseEntity<DealDto> =
+    fun create(@RequestBody request: DealRequest, caller: Caller): ResponseEntity<DealDto> =
         ResponseEntity.status(HttpStatus.CREATED)
-            .body(deals.create(request.toDomain(), request.probability).orThrow().toDto())
+            .body(deals.create(request.toDomain(caller), request.probability, caller).orThrow().toDto())
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @RequestBody request: DealRequest): DealDto =
-        deals.update(id, request.toDomain()).orThrow().toDto()
+    fun update(@PathVariable id: Long, @RequestBody request: DealRequest, caller: Caller): DealDto =
+        deals.update(id, request.toDomain(caller), caller).orThrow().toDto()
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: Long): DealDeletionDto =
-        deals.delete(id).orThrow().let { DealDeletionDto(it.deletedActivities, it.deletedStageChanges) }
+    fun delete(@PathVariable id: Long, caller: Caller): DealDeletionDto =
+        deals.delete(id, caller).orThrow().let { DealDeletionDto(it.deletedActivities, it.deletedStageChanges) }
 
-    private fun DealRequest.toDomain(): Deal {
+    private fun DealRequest.toDomain(caller: Caller): Deal {
         val missing = buildMap {
             if (valueUsd == null) put("valueUsd", "Enter a value.")
             if (closeDate == null) put("closeDate", "Enter a close date.")
@@ -136,6 +145,7 @@ class DealController(private val deals: DealUseCases) {
             valueUsd = valueUsd ?: 0,
             probability = probability ?: stage.defaultProbability,
             closeDate = closeDate ?: MISSING_DATE,
+            authorship = Authorship.addedBy(caller.person.id),
         )
         if (missing.isNotEmpty()) throw invalid(draft.validate() + missing)
         return draft

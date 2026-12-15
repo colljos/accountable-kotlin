@@ -2,6 +2,7 @@ package com.accountable.adapter.inbound.http
 
 import com.accountable.application.port.inbound.ContactSummary
 import com.accountable.application.port.inbound.DealSummary
+import com.accountable.application.port.inbound.OrganizationSummary
 import com.accountable.application.port.inbound.SubjectType
 import com.accountable.domain.model.Activity
 import com.accountable.domain.model.ActivitySubject
@@ -9,7 +10,6 @@ import com.accountable.domain.model.ActivityType
 import com.accountable.domain.model.ContactStatus
 import com.accountable.domain.model.DealStage
 import com.accountable.domain.model.FollowUpStatus
-import com.accountable.domain.model.Organization
 import com.accountable.domain.model.TimelineEntry
 import com.accountable.domain.service.PipelineTotals
 import com.accountable.domain.service.StageTotal
@@ -18,6 +18,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
 // Response DTOs have no default values, so every field is always present in the JSON.
+// Each `addedBy` is the name to show as who added the record. Requests never carry who added or changed a record:
+// that comes from the signed-in person's token.
 
 @Serializable
 data class ApiErrorDto(
@@ -43,6 +45,7 @@ data class OrganizationDto(
     val notes: String,
     val contactCount: Int,
     val dealCount: Int,
+    val addedBy: String,
 )
 
 @Serializable
@@ -75,6 +78,7 @@ data class ContactDto(
     val organizationId: Long?,
     val organizationName: String?,
     val status: ContactStatus,
+    val addedBy: String,
 )
 
 @Serializable
@@ -112,6 +116,7 @@ data class DealDto(
     val closeDate: LocalDate,
     val position: Int,
     val overdue: Boolean,
+    val addedBy: String,
 )
 
 @Serializable
@@ -149,6 +154,7 @@ data class ActivityDto(
     val completed: Boolean,
     val contactId: Long?,
     val dealId: Long?,
+    val addedBy: String,
 )
 
 @Serializable
@@ -220,14 +226,15 @@ data class DashboardDto(
     val recentActivity: List<RecentActivityDto>,
 )
 
-fun Organization.toDto(contactCount: Int, dealCount: Int) = OrganizationDto(
-    id = requireNotNull(id),
-    name = name,
-    website = website,
-    industry = industry,
-    notes = notes,
+fun OrganizationSummary.toDto() = OrganizationDto(
+    id = requireNotNull(organization.id),
+    name = organization.name,
+    website = organization.website,
+    industry = organization.industry,
+    notes = organization.notes,
     contactCount = contactCount,
     dealCount = dealCount,
+    addedBy = addedBy,
 )
 
 fun ContactSummary.toDto() = ContactDto(
@@ -239,6 +246,7 @@ fun ContactSummary.toDto() = ContactDto(
     organizationId = contact.organizationId,
     organizationName = organizationName,
     status = contact.status,
+    addedBy = addedBy,
 )
 
 fun DealSummary.toDto() = DealDto(
@@ -254,9 +262,12 @@ fun DealSummary.toDto() = DealDto(
     closeDate = deal.closeDate,
     position = deal.position,
     overdue = overdue,
+    addedBy = addedBy,
 )
 
-fun Activity.toDto() = ActivityDto(
+fun TimelineEntry.ActivityEntry.toDto() = activity.toDto(addedBy)
+
+fun Activity.toDto(addedBy: String) = ActivityDto(
     id = requireNotNull(id),
     type = type,
     description = description,
@@ -265,6 +276,7 @@ fun Activity.toDto() = ActivityDto(
     completed = completed,
     contactId = (subject as? ActivitySubject.OfContact)?.contactId,
     dealId = (subject as? ActivitySubject.OfDeal)?.dealId,
+    addedBy = addedBy,
 )
 
 fun TimelineEntry.toDto(): TimelineEntryDto = when (this) {
@@ -273,7 +285,7 @@ fun TimelineEntry.toDto(): TimelineEntryDto = when (this) {
         id = requireNotNull(activity.id),
         occurredAt = occurredAt,
         description = activity.description,
-        activity = activity.toDto(),
+        activity = toDto(),
         fromStage = null,
         toStage = null,
     )

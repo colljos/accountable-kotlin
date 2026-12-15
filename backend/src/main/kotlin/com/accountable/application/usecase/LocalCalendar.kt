@@ -8,12 +8,12 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
-/** The computer's local dates and times. Business rules use local calendar days. */
-class LocalCalendar(private val clock: Clock, private val timeZone: TimeZone) {
-    fun today(): LocalDate = clock.todayIn(timeZone)
+/** Local dates and times in a given time zone. Business rules use the local calendar days of the person asking. */
+class LocalCalendar(private val clock: Clock) {
+    fun today(zone: TimeZone): LocalDate = clock.todayIn(zone)
 
     /** The current local time, to the second. */
-    fun now(): LocalDateTime = clock.now().toLocalDateTime(timeZone).let {
+    fun now(zone: TimeZone): LocalDateTime = clock.now().toLocalDateTime(zone).let {
         LocalDateTime(it.date, LocalTime(it.hour, it.minute, it.second))
     }
 }

@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { contacts, deals, organizations } from '../test/fixtures';
-import { fakeApi, renderApp } from '../test/support';
+import { detailValue, fakeApi, renderApp } from '../test/support';
 
 describe('Organization detail', () => {
   it('shows linked records and supports its organization-scoped dialogs', async () => {
@@ -33,6 +33,7 @@ describe('Organization detail', () => {
     expect(
       screen.getByRole('link', { name: 'Analytics platform expansion' }),
     ).toHaveAttribute('href', '/deals/21');
+    expect(detailValue('Added by')).toHaveTextContent('Sample data');
 
     await user.click(screen.getByRole('button', { name: /Add contact/ }));
     const contactDialog = screen.getByRole('dialog');
@@ -77,5 +78,23 @@ describe('Organization detail', () => {
     expect(screen.getByText('No notes')).toBeInTheDocument();
     expect(screen.getByText('No contacts linked yet.')).toBeInTheDocument();
     expect(screen.getByText('No deals linked yet.')).toBeInTheDocument();
+  });
+
+  it('shows who added the organization', async () => {
+    fakeApi([
+      {
+        method: 'GET',
+        path: '/organizations/2',
+        respond: () => ({
+          organization: organizations[1],
+          contacts: [],
+          deals: [],
+        }),
+      },
+    ]);
+    renderApp('/organizations/2');
+
+    await screen.findByRole('heading', { name: 'Atlas Freight' });
+    expect(detailValue('Added by')).toHaveTextContent('Sam Lee');
   });
 });

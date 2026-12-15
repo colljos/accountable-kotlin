@@ -13,17 +13,24 @@ import com.accountable.domain.service.PipelineTotals
 import com.accountable.domain.service.StageTotal
 import kotlinx.datetime.LocalDate
 
-data class OrganizationSummary(val organization: Organization, val contactCount: Int, val dealCount: Int)
+// Each `addedBy` is the name to show as who added the record: the person's name, or Sample data.
+
+data class OrganizationSummary(
+    val organization: Organization,
+    val contactCount: Int,
+    val dealCount: Int,
+    val addedBy: String,
+)
 
 data class OrganizationDetail(
-    val organization: Organization,
+    val summary: OrganizationSummary,
     val contacts: List<ContactSummary>,
     val deals: List<DealSummary>,
 )
 
 data class OrganizationDeletion(val unlinkedContacts: Int, val unlinkedDeals: Int)
 
-data class ContactSummary(val contact: Contact, val organizationName: String?)
+data class ContactSummary(val contact: Contact, val organizationName: String?, val addedBy: String)
 
 data class ContactDetail(
     val summary: ContactSummary,
@@ -39,11 +46,12 @@ data class DealSummary(
     val organizationName: String?,
     val mainContactName: String?,
     val overdue: Boolean,
+    val addedBy: String,
 )
 
 data class DealDetail(
     val summary: DealSummary,
-    val organization: Organization?,
+    val organization: OrganizationSummary?,
     val mainContact: ContactSummary?,
     val timeline: List<TimelineEntry>,
 )
@@ -61,6 +69,7 @@ data class FollowUp(
     val status: FollowUpStatus,
     val subjectType: SubjectType,
     val subjectName: String,
+    val addedBy: String,
 )
 
 data class RecentActivity(

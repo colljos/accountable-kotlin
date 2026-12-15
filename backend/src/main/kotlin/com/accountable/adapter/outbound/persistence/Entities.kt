@@ -17,12 +17,17 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.UUID
 
-// Each link is mapped twice: as a relationship, which gives the database its foreign keys, and as a
-// read-only id column, which lets the adapters read the link without loading the related record.
+// Flyway's migrations in db/migration create the schema; Hibernate only checks that these mappings match it.
+// Each link is mapped twice: as a relationship, which saving sets, and as a read-only id column, which lets the
+// adapters read the link without loading the related record.
+
+/** The tables live in their own schema, which Supabase's Data API doesn't serve. */
+const val SCHEMA = "accountable"
 
 @Entity
-@Table(name = "organizations")
+@Table(name = "organizations", schema = SCHEMA)
 class OrganizationEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -34,10 +39,14 @@ class OrganizationEntity(
     var industry: String = "",
     @Column(nullable = false, length = 4000)
     var notes: String = "",
+    @Column(name = "added_by")
+    var addedBy: UUID? = null,
+    @Column(name = "changed_by")
+    var changedBy: UUID? = null,
 )
 
 @Entity
-@Table(name = "contacts", indexes = [Index(columnList = "organization_id")])
+@Table(name = "contacts", schema = SCHEMA, indexes = [Index(columnList = "organization_id")])
 class ContactEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -57,10 +66,18 @@ class ContactEntity(
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     var status: ContactStatus = ContactStatus.LEAD,
+    @Column(name = "added_by")
+    var addedBy: UUID? = null,
+    @Column(name = "changed_by")
+    var changedBy: UUID? = null,
 )
 
 @Entity
-@Table(name = "deals", indexes = [Index(columnList = "organization_id"), Index(columnList = "main_contact_id")])
+@Table(
+    name = "deals",
+    schema = SCHEMA,
+    indexes = [Index(columnList = "organization_id"), Index(columnList = "main_contact_id")],
+)
 class DealEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -87,10 +104,18 @@ class DealEntity(
     var closeDate: LocalDate = LocalDate.EPOCH,
     @Column(name = "board_position", nullable = false)
     var position: Int = 0,
+    @Column(name = "added_by")
+    var addedBy: UUID? = null,
+    @Column(name = "changed_by")
+    var changedBy: UUID? = null,
 )
 
 @Entity
-@Table(name = "activities", indexes = [Index(columnList = "contact_id"), Index(columnList = "deal_id")])
+@Table(
+    name = "activities",
+    schema = SCHEMA,
+    indexes = [Index(columnList = "contact_id"), Index(columnList = "deal_id")],
+)
 class ActivityEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -115,10 +140,14 @@ class ActivityEntity(
     var deal: DealEntity? = null,
     @Column(name = "deal_id", insertable = false, updatable = false)
     var dealId: Long? = null,
+    @Column(name = "added_by")
+    var addedBy: UUID? = null,
+    @Column(name = "changed_by")
+    var changedBy: UUID? = null,
 )
 
 @Entity
-@Table(name = "stage_changes", indexes = [Index(columnList = "deal_id")])
+@Table(name = "stage_changes", schema = SCHEMA, indexes = [Index(columnList = "deal_id")])
 class StageChangeEntity(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -137,8 +166,20 @@ class StageChangeEntity(
     var occurredAt: LocalDateTime = LocalDateTime.MIN,
 )
 
+/** Someone who signs in, by their Supabase user id. Records point to them in their added_by and changed_by columns. */
 @Entity
-@Table(name = "app_state")
+@Table(name = "people", schema = SCHEMA)
+class PersonEntity(
+    @Id
+    var id: UUID? = null,
+    @Column(name = "display_name", nullable = false)
+    var displayName: String = "",
+    @Column(nullable = false)
+    var email: String = "",
+)
+
+@Entity
+@Table(name = "app_state", schema = SCHEMA)
 class AppStateEntity(
     @Id
     @Column(name = "state_key", length = 100)

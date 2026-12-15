@@ -7,7 +7,8 @@ sealed interface TimelineEntry {
     val occurredAt: LocalDateTime
     val sequence: Long
 
-    data class ActivityEntry(val activity: Activity) : TimelineEntry {
+    /** A logged activity, with the name to show as who added it. */
+    data class ActivityEntry(val activity: Activity, val addedBy: String) : TimelineEntry {
         override val occurredAt: LocalDateTime get() = activity.occurredAt
         override val sequence: Long get() = activity.id ?: 0
     }
@@ -23,9 +24,8 @@ sealed interface TimelineEntry {
                 .thenByDescending { it.sequence }
 
         fun newestFirst(
-            activities: List<Activity>,
+            activities: List<ActivityEntry>,
             stageChanges: List<StageChange> = emptyList(),
-        ): List<TimelineEntry> =
-            (activities.map(::ActivityEntry) + stageChanges.map(::StageChangeEntry)).sortedWith(NEWEST_FIRST)
+        ): List<TimelineEntry> = (activities + stageChanges.map(::StageChangeEntry)).sortedWith(NEWEST_FIRST)
     }
 }

@@ -53,6 +53,16 @@ describe('Pipeline', () => {
     ).toEqual(['Store analytics pilot', 'Developer workspace licenses']);
   });
 
+  it('says the board is saved, not saved locally', async () => {
+    fakeApi([
+      { method: 'GET', path: '/pipeline', respond: () => pipelineBoard() },
+    ]);
+    renderApp('/pipeline');
+
+    expect(await screen.findByText(/open deals? · Saved$/)).toBeInTheDocument();
+    expect(screen.queryByText(/Saved locally/)).not.toBeInTheDocument();
+  });
+
   it('summarizes extra cards and lets the user expand a stage', async () => {
     const overflowDeals = [
       ...deals,

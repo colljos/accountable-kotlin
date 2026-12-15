@@ -1,4 +1,4 @@
-The MVP implementation is in place against the Kotlin/Spring Boot plan, using Mockup 2, Northstar, as the dashboard and pipeline direction. Organizations, contacts, deals, activities, the dashboard, and the six-stage pipeline are implemented with local persistence. The full automated suite passes; the visual comparison to Northstar is complete, with Chrome screenshots at `docs/mockups/02-northstar-live-dashboard.png` and `docs/mockups/02-northstar-live-pipeline.png`. The final product-owner walkthrough and a manual backup/restore rehearsal remain part of acceptance.
+The MVP implementation is in place against the Kotlin/Spring Boot plan, using Mockup 2, Northstar, as the dashboard and pipeline direction. Organizations, contacts, deals, activities, the dashboard, and the six-stage pipeline are implemented; since the multi-user change they are stored in Postgres on Supabase. The full automated suite passes; the visual comparison to Northstar is complete, with Chrome screenshots at `docs/mockups/02-northstar-live-dashboard.png` and `docs/mockups/02-northstar-live-pipeline.png`. The final product-owner walkthrough and a manual backup/restore rehearsal remain part of acceptance.
 
 Backend Ktlint disables `standard:argument-list-wrapping`, `standard:binary-expression-wrapping`, `standard:blank-line-before-declaration`, `standard:blank-line-between-when-conditions`, `standard:chain-method-continuation`, `standard:class-signature`, `standard:function-literal`, `standard:function-signature`, `standard:multiline-expression-wrapping`, `standard:parameter-list-wrapping`, `standard:property-wrapping`, `standard:when-entry-bracing`, and `standard:wrapping` to preserve the existing Kotlin formatting; rule-generated constructor wrapping, braces, blank lines, and other wrapping have been rolled back in affected backend sources.
 
@@ -8,24 +8,44 @@ Backend Detekt excludes test sources from the `LongMethod` rule while keeping th
 
 Backend Detekt excludes test sources from `MaxLineLength`; production violations are fixed without disabling the rule.
 
+### Multi-user change (`docs/changes/multi-user/`)
+
+Phase 1 of 3, sign-in and who added, is built and passes `npm run check`:
+
+- People sign in with Supabase Auth. Signed out, every page shows the sign-in screen and keeps its address, so the page asked for opens after sign-in. The backend refuses every `/api` request without a valid Supabase token, and takes the person and their time zone (`X-Time-Zone`) from the request, never from its body.
+- The data lives in Postgres on Supabase, in the `accountable` schema, built by the Flyway migrations `V1__create_schema.sql` and `V2__add_people_and_authorship.sql`.
+- Organizations, contacts, deals and activities record who added them and who last changed them. The detail views, timelines, follow-ups and recent activity show "Added by", with Sample data for the sample records.
+- Local test mode runs the app on H2 with a made-up test user, for the end-to-end tests and ui-check. It never contacts Supabase.
+- The Docker image and `render.yaml` are ready for Render's free plan.
+
+Phase 1 was checked by hand: the built image ran against Supabase with `npm run start:docker`, a real user signed in and added an organization, and it showed their name. A read-only check of the live database found the `accountable` schema with its six tables, `people` and Flyway's V1 and V2; `added_by` and `changed_by` set to that person on the new organization; and no `anon` or `authenticated` access to the schema, which Supabase's Data API doesn't serve. Supabase's security advisors report nothing new; the one warning, leaked password protection being off, is a setting of the Supabase project. The Supabase user's metadata has no `display_name` yet, so the app shows that person by their email until one is set in Supabase's dashboard.
+
+Phases 2 (search) and 3 (the user menu and theme choice) are next.
+
 Dark mode is implemented with a persistent accessible toggle, centralized light and dark tokens, and unit and browser coverage for preferences, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 
 The deployment improvement guide now requires classifying each finding as fixed, open, or unverified against the final tree, checking relevant test coverage, and verifying exact deliverable paths and stale draft or runner metadata. The deal form still lists contacts across organizations, confirming that bug remains open. The pipeline E2E test moves a deal into a populated column but does not assert that all cards remain separately visible, so the reported overlap remains unverified.
 
 ### Documentation
 
-`docs/spec.md` is the authoritative summary of the current product: the rules that apply across it and an index of one file per product area in `docs/specs/` (dashboard, organizations, contacts, deals, pipeline, activities, design and theme, platform). The summary and the area files together are the specification; a change reads the summary and the area files it touches, and updates the ones it affects. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders. `docs/STANDARDS.md` defines coding standards and is referenced by the contributor and review guidance.
+`docs/spec.md` is the authoritative summary of the current product: the rules that apply across it and an index of one file per product area in `docs/specs/` (dashboard, organizations, contacts, deals, pipeline, activities, sign-in and users, search, design and theme, platform). The summary and the area files together are the specification; a change reads the summary and the area files it touches, and updates the ones it affects. The MVP-specific intent and plan are kept in `docs/changes/mvp/`; change-specific intent and plans belong in their own `docs/changes/<branch name>/` folders. `docs/STANDARDS.md` defines coding standards and is referenced by the contributor and review guidance.
 
 ### Run and test
 
-- Prerequisites: Node.js 24 or later and JDK 25. Install dependencies with `npm install`.
-- Run the app with `npm run dev`, then open `http://localhost:5173/` in a browser. The backend listens on port 8080.
-- The app stores data in `backend/data/accountable.mv.db` by default. A new database is filled with sample data once; later starts preserve saved changes.
-- Run `npm test` to execute all frontend unit, backend unit/integration, and Chrome end-to-end suites. They run sequentially, and the command fails if any suite fails. The E2E tests use their own isolated database and do not change the default local data.
-- Run `npm run check` for Prettier, ESLint, TypeScript, frontend unit tests with at least 80% coverage, backend Ktlint/Detekt/JUnit, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without E2E; `npm run format` fixes frontend formatting. Gitleaks must be installed and available on `PATH`; the local git-ignored `.env` is allowlisted.
-- GitHub Actions runs `.github/workflows/ci.yml` on every branch push. It scans for secrets before setup, then runs `npm run check:quick` with Node.js 24 and Java 25, which includes the backend's `./gradlew check`. CI leaves out the Chrome end-to-end tests, so run `npm run check` locally before merging a change that affects application behavior.
+- Prerequisites: Node.js 24 or later and JDK 25. Install dependencies with `npm install`. `npm run start:docker` also needs Docker.
+- **Settings:** copy `.env.example` to `.env` and put in the Supabase project's `DATABASE_URL` (the session pooler's connection string, with any `@`, `:`, `/` or `%` in the password percent-encoded), `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. `.env` is git-ignored. Only `npm run dev` and `npm run start:docker` read it.
+- `npm run dev` runs the app against Supabase: open `http://localhost:5173/` and sign in with a Supabase user. People are added in Supabase's dashboard, under Authentication; a display name set in a user's metadata as `display_name` is shown on their records, otherwise their email is. Without the three settings, it stops and names the missing ones.
+- `npm run dev:local` runs the app in local test mode, on a local H2 database at `backend/data/local-test.mv.db` with the sample data, and never contacts Supabase. Sign in as the made-up test user: email `test.user@example.com`, password `accountable-test`. This user exists only in local test mode.
+- `npm run start:docker` builds the Docker image and runs it on `http://localhost:8080/` against Supabase, the way Render runs it, with the settings from `.env`.
+- Run `npm test` to execute all frontend unit, backend unit/integration, and Chrome end-to-end suites. They run sequentially, and the command fails if any suite fails. The tests run in local test mode on in-memory databases, never contact Supabase, and pass with or without `.env`. The end-to-end tests sign in through the sign-in screen as the test user once, and save that browser state in the git-ignored `e2e/.auth/`.
+- Run `npm run check` for Prettier, ESLint, TypeScript, frontend unit tests with at least 80% coverage, backend Ktlint/Detekt/JUnit, Gitleaks, and Chrome end-to-end tests. `npm run check:quick` runs the same checks without E2E; `npm run format` fixes frontend formatting. Gitleaks must be installed and available on `PATH`; the local git-ignored `.env` and `e2e/.auth/` are allowlisted. `e2e/dark-mode.spec.ts` rewrites the screenshots in `docs/changes/dark-mode/` each time it runs; restore them with `git restore docs/changes/dark-mode` unless the change means to update them.
+- GitHub Actions runs `.github/workflows/ci.yml` on every branch push. It scans for secrets before setup, then runs `npm run check:quick` with Node.js 24 and Java 25, which includes the backend's `./gradlew check`. CI needs no secrets. It leaves out the Chrome end-to-end tests, so run `npm run check` locally before merging a change that affects application behavior.
 - From `backend/`, run `./gradlew check` for Ktlint, Detekt, and JUnit tests, or `./gradlew check-quick` for the static checks without tests.
 - `npm install` installs Lefthook's pre-commit hook; it formats staged Prettier-supported files and runs frontend lint/typecheck plus Gitleaks, without tests. Junie Stop and PreToolUse hooks are in `.junie/config.json`; launch with `JUNIE_STOP_HOOK_BLOCK_CAP=1 junie --config-location .junie/config.json` to load them and cap a task at one blocked submission.
+
+### Deploy to Render
+
+`render.yaml` describes one free Docker web service, deployed from `main` once its checks pass. Create it from the Blueprint in Render's dashboard, then enter `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` there; they are never written in the file. The Flyway migrations run each time the app starts. The free plan sleeps after a quiet spell, and the first request then takes about a minute.
 
 ### Subagents
 
@@ -36,11 +56,24 @@ Claude Code has two project subagents in `.claude/agents/`, both on Sonnet. Clau
 
 ### Reset sample data
 
-Run `npm run seed` to replace the local database contents with the sample data. This removes the current CRM records; back up the database first if you need to keep them.
+Run `npm run seed` to replace the local test-mode database's contents with the sample data. It never touches Supabase. The shared database on Supabase is filled with the sample data once, when it is new.
 
 ### Back up and restore
 
-Stop the app before copying the database file. Copy `backend/data/accountable.mv.db` to a secure backup location. To restore, stop the app and replace that file with the backup copy before starting the app again. Keep the file private because it contains local CRM data.
+The shared data is in the `accountable` schema of the Supabase database. Back it up with `pg_dump`, at least as new as the project's Postgres version, which Supabase's dashboard shows under the project's infrastructure settings, using the `DATABASE_URL` from `.env`:
+
+```sh
+set -a; . ./.env; set +a
+pg_dump "$DATABASE_URL" --schema=accountable --clean --if-exists --no-owner --no-privileges --file=accountable-backup.sql
+```
+
+Keep the file private: it holds the CRM data and the names and emails of the people who signed in. To restore, stop the app (and the Render service), then run the backup against the database in one transaction, which replaces the schema's tables with the backed-up ones:
+
+```sh
+psql "$DATABASE_URL" --single-transaction --set ON_ERROR_STOP=1 --file=accountable-backup.sql
+```
+
+Take a backup before any risky change to the data or the schema.
 
 ### Bugs to fix
 

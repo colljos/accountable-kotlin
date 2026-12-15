@@ -35,6 +35,7 @@ data class Activity(
     val followUpDate: LocalDate? = null,
     val completed: Boolean = false,
     val subject: ActivitySubject,
+    val authorship: Authorship,
 ) {
     val isOpenFollowUp: Boolean get() = followUpDate != null && !completed
 

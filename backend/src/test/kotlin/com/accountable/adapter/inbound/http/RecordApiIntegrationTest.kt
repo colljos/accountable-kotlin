@@ -1,5 +1,6 @@
 package com.accountable.adapter.inbound.http
 
+import com.accountable.adapter.inbound.auth.TestUser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -179,5 +180,55 @@ class RecordApiIntegrationTest : ApiTestSupport() {
         val response = post("/api/activities", """{"type":"NOTE","description":"Orphan","occurredAt":"2026-12-01T10:00"}""")
         assertEquals(400, response.status)
         assertTrue("subject" in response.body["fieldErrors"].obj.keys)
+    }
+
+    @Test
+    fun `should show the signed-in person as who added new records, and Sample data for sample records`() {
+        val organizationId = createOrganization("Juniper Supply")
+        val contactId = createContact("Ann Lee", organizationId)
+        val dealId = createDeal("Juniper rollout", organizationId, contactId)
+        val activity = post(
+            "/api/activities",
+            """{"type":"CALL","description":"Intro call","occurredAt":"2026-12-01T10:30","followUpDate":"2026-12-20","dealId":$dealId}""",
+        )
+
+        assertEquals("Test User", activity.body["addedBy"].text)
+        val organization = get("/api/organizations/$organizationId").body
+        assertEquals("Test User", organization["organization"]["addedBy"].text)
+        assertEquals("Test User", organization["contacts"][0]["addedBy"].text)
+        assertEquals("Test User", organization["deals"][0]["addedBy"].text)
+        val deal = get("/api/deals/$dealId").body
+        assertEquals(listOf("Test User", "Test User", "Test User"), listOf(deal["deal"]["addedBy"].text, deal["organization"]["addedBy"].text, deal["mainContact"]["addedBy"].text))
+        assertEquals("Test User", deal["timeline"][0]["activity"]["addedBy"].text)
+        val followUp = get("/api/dashboard").body["followUps"].findBy("subjectName", "Juniper rollout")
+        assertEquals("Test User", followUp["activity"]["addedBy"].text)
+
+        assertEquals("Sample data", get("/api/organizations").body.findBy("name", "Northstar Labs")["addedBy"].text)
+        assertEquals("Sample data", get("/api/deals").body.findBy("name", "Advisory retainer")["addedBy"].text)
+        val sampleActivities = get("/api/dashboard").body["recentActivity"].array.map { it["entry"] }
+            .filter { it["kind"].text == "ACTIVITY" && it["activity"]["description"].text != "Intro call" }
+        assertTrue(sampleActivities.isNotEmpty())
+        assertEquals(setOf("Sample data"), sampleActivities.map { it["activity"]["addedBy"].text }.toSet())
+    }
+
+    @Test
+    fun `should ignore a request body that names someone else as who added a record`() {
+        val created = post(
+            "/api/organizations",
+            """{"name":"Juniper Supply","addedBy":"Someone Else","addedById":"7b0c8a52-3f7e-4f2a-9d55-0c6c1e5f2b10","authorship":{"addedBy":"7b0c8a52-3f7e-4f2a-9d55-0c6c1e5f2b10"}}""",
+        )
+
+        assertEquals(201, created.status)
+        assertEquals("Test User", created.body["addedBy"].text)
+        assertEquals("Test User", get("/api/organizations/${created.body["id"].long}").body["organization"]["addedBy"].text)
+    }
+
+    @Test
+    fun `should show a person's new name on their records once their token carries it`() {
+        val id = createOrganization("Juniper Supply")
+        val renamed = tokens.accessToken(TestUser.user.copy(displayName = "Tess Usher"))
+
+        assertEquals("Tess Usher", send("GET", "/api/organizations/$id", token = renamed).body["organization"]["addedBy"].text)
+        assertEquals("Test User", get("/api/organizations/$id").body["organization"]["addedBy"].text)
     }
 }

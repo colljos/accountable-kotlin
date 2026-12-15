@@ -86,7 +86,7 @@ class WorkflowApiIntegrationTest : ApiTestSupport() {
 
         assertEquals(70_400, dashboard["wonThisMonth"]["revenueUsd"].long)
         assertEquals(254_000, dashboard["openPipeline"]["valueUsd"].long)
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZone.of(TIME_ZONE))
         assertEquals(today, LocalDate.parse(get("/api/deals/$id").body["deal"]["closeDate"].text))
         assertEquals(false, get("/api/deals/$id").body["deal"]["overdue"].text.toBoolean())
     }
@@ -94,7 +94,7 @@ class WorkflowApiIntegrationTest : ApiTestSupport() {
     @Test
     fun `should show a new follow-up on the dashboard until it is marked done`() {
         val id = dealId("Supplier portal")
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZone.of(TIME_ZONE))
         val before = get("/api/dashboard").body["followUpCounts"]
 
         val created = post("/api/activities", """{"type":"CALL","description":"Confirm budget owner","occurredAt":"${today}T09:00","followUpDate":"$today","dealId":$id}""").body

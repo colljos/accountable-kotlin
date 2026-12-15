@@ -1,11 +1,13 @@
 package com.accountable.adapter.inbound.http
 
 import com.accountable.application.port.inbound.ActivityUseCases
+import com.accountable.application.port.inbound.Caller
 import com.accountable.application.port.inbound.DashboardUseCases
 import com.accountable.application.port.inbound.PipelineBoard
 import com.accountable.application.port.inbound.PipelineUseCases
 import com.accountable.domain.model.Activity
 import com.accountable.domain.model.ActivitySubject
+import com.accountable.domain.model.Authorship
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -21,24 +23,28 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/activities")
 class ActivityController(private val activities: ActivityUseCases) {
     @PostMapping
-    fun create(@RequestBody request: ActivityRequest): ResponseEntity<ActivityDto> =
-        ResponseEntity.status(HttpStatus.CREATED).body(activities.create(request.toDomain()).orThrow().toDto())
+    fun create(@RequestBody request: ActivityRequest, caller: Caller): ResponseEntity<ActivityDto> =
+        ResponseEntity.status(HttpStatus.CREATED)
+            .body(activities.create(request.toDomain(caller), caller).orThrow().toDto())
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @RequestBody request: ActivityRequest): ActivityDto =
-        activities.update(id, request.toDomain()).orThrow().toDto()
+    fun update(@PathVariable id: Long, @RequestBody request: ActivityRequest, caller: Caller): ActivityDto =
+        activities.update(id, request.toDomain(caller), caller).orThrow().toDto()
 
     @PutMapping("/{id}/completed")
-    fun setCompleted(@PathVariable id: Long, @RequestBody request: ActivityCompletionRequest): ActivityDto =
-        activities.setCompleted(id, request.completed).orThrow().toDto()
+    fun setCompleted(
+        @PathVariable id: Long,
+        @RequestBody request: ActivityCompletionRequest,
+        caller: Caller,
+    ): ActivityDto = activities.setCompleted(id, request.completed, caller).orThrow().toDto()
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: Long): ResponseEntity<Unit> {
-        activities.delete(id).orThrow()
+    fun delete(@PathVariable id: Long, caller: Caller): ResponseEntity<Unit> {
+        activities.delete(id, caller).orThrow()
         return ResponseEntity.noContent().build()
     }
 
-    private fun ActivityRequest.toDomain(): Activity {
+    private fun ActivityRequest.toDomain(caller: Caller): Activity {
         val errors = buildMap {
             if ((contactId == null) == (dealId == null)) put("subject", "Link the activity to one contact or one deal.")
             if (occurredAt == null) put("occurredAt", "Enter when it happened.")
@@ -53,6 +59,7 @@ class ActivityController(private val activities: ActivityUseCases) {
             followUpDate = followUpDate,
             completed = completed,
             subject = subject,
+            authorship = Authorship.addedBy(caller.person.id),
         )
     }
 }
@@ -61,11 +68,11 @@ class ActivityController(private val activities: ActivityUseCases) {
 @RequestMapping("/api/pipeline")
 class PipelineController(private val pipeline: PipelineUseCases) {
     @GetMapping
-    fun board(): PipelineBoardDto = pipeline.board().toDto()
+    fun board(caller: Caller): PipelineBoardDto = pipeline.board(caller).toDto()
 
     @PostMapping("/moves")
-    fun move(@RequestBody request: PipelineMoveRequest): PipelineBoardDto =
-        pipeline.move(request.dealId, request.stage, request.index).orThrow().toDto()
+    fun move(@RequestBody request: PipelineMoveRequest, caller: Caller): PipelineBoardDto =
+        pipeline.move(request.dealId, request.stage, request.index, caller).orThrow().toDto()
 
     private fun PipelineBoard.toDto() = PipelineBoardDto(
         columns = columns.map { column ->
@@ -84,8 +91,8 @@ class PipelineController(private val pipeline: PipelineUseCases) {
 @RequestMapping("/api/dashboard")
 class DashboardController(private val dashboard: DashboardUseCases) {
     @GetMapping
-    fun dashboard(): DashboardDto {
-        val data = dashboard.dashboard()
+    fun dashboard(caller: Caller): DashboardDto {
+        val data = dashboard.dashboard(caller)
         return DashboardDto(
             today = data.today,
             wonThisMonth = data.wonThisMonth.let { MonthlyWinsDto(it.month.toString(), it.dealsWon, it.revenueUsd) },
@@ -98,7 +105,7 @@ class DashboardController(private val dashboard: DashboardUseCases) {
                 FollowUpCountsDto(it.open, it.overdue, it.dueToday, it.upcoming)
             },
             followUps = data.followUps.map {
-                FollowUpDto(it.activity.toDto(), it.status, it.subjectType, it.subjectName)
+                FollowUpDto(it.activity.toDto(it.addedBy), it.status, it.subjectType, it.subjectName)
             },
             recentActivity = data.recentActivity.map {
                 RecentActivityDto(

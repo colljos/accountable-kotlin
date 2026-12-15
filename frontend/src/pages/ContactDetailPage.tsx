@@ -99,6 +99,8 @@ export function ContactDetailPage() {
               <dd>
                 {record.jobTitle || <span className="muted">Not recorded</span>}
               </dd>
+              <dt>Added by</dt>
+              <dd>{record.addedBy}</dd>
             </dl>
           </section>
           <section className="panel">

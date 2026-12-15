@@ -19,6 +19,7 @@ export const organizations: Organization[] = [
     notes: 'Weekly check-ins.',
     contactCount: 2,
     dealCount: 2,
+    addedBy: 'Sample data',
   },
   {
     id: 2,
@@ -28,6 +29,7 @@ export const organizations: Organization[] = [
     notes: '',
     contactCount: 1,
     dealCount: 1,
+    addedBy: 'Sam Lee',
   },
   {
     id: 3,
@@ -37,6 +39,7 @@ export const organizations: Organization[] = [
     notes: '',
     contactCount: 1,
     dealCount: 0,
+    addedBy: 'Sample data',
   },
 ];
 
@@ -50,6 +53,7 @@ export const contacts: Contact[] = [
     organizationId: 1,
     organizationName: 'Northstar Labs',
     status: 'CUSTOMER',
+    addedBy: 'Sample data',
   },
   {
     id: 12,
@@ -60,6 +64,7 @@ export const contacts: Contact[] = [
     organizationId: 1,
     organizationName: 'Northstar Labs',
     status: 'QUALIFIED',
+    addedBy: 'Sample data',
   },
   {
     id: 13,
@@ -70,6 +75,7 @@ export const contacts: Contact[] = [
     organizationId: 2,
     organizationName: 'Atlas Freight',
     status: 'QUALIFIED',
+    addedBy: 'Sample data',
   },
   {
     id: 14,
@@ -80,6 +86,7 @@ export const contacts: Contact[] = [
     organizationId: 3,
     organizationName: 'Cedar & Stone',
     status: 'LEAD',
+    addedBy: 'Sample data',
   },
 ];
 
@@ -103,6 +110,7 @@ const deal = (
   closeDate,
   position: 0,
   overdue: false,
+  addedBy: 'Sample data',
   ...extra,
 });
 
@@ -119,6 +127,7 @@ export const deals: Deal[] = [
     mainContactId: 13,
     mainContactName: 'Maya Chen',
     overdue: true,
+    addedBy: 'Sam Lee',
   }),
   deal(23, 'Store analytics pilot', 'NEW', 18_000, '2026-12-21', {
     position: 0,
@@ -145,6 +154,7 @@ export const contactTimeline: TimelineEntry[] = [
       completed: false,
       contactId: 11,
       dealId: null,
+      addedBy: 'Sam Lee',
     },
     fromStage: null,
     toStage: null,
@@ -163,6 +173,7 @@ export const contactTimeline: TimelineEntry[] = [
       completed: false,
       contactId: 11,
       dealId: null,
+      addedBy: 'Sample data',
     },
     fromStage: null,
     toStage: null,
@@ -193,6 +204,7 @@ export const dealTimeline: TimelineEntry[] = [
       completed: false,
       contactId: null,
       dealId: 22,
+      addedBy: 'Sam Lee',
     },
     fromStage: null,
     toStage: null,
@@ -296,6 +308,7 @@ export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
           completed: false,
           contactId: null,
           dealId: 22,
+          addedBy: 'Sample data',
         },
         status: 'OVERDUE',
         subjectType: 'DEAL',
@@ -311,6 +324,7 @@ export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
           completed: false,
           contactId: 13,
           dealId: null,
+          addedBy: 'Sam Lee',
         },
         status: 'DUE_TODAY',
         subjectType: 'CONTACT',
@@ -328,6 +342,13 @@ export function dashboard(overrides: Partial<Dashboard> = {}): Dashboard {
           fromStage: 'PROPOSAL',
           toStage: 'NEGOTIATION',
         },
+        subjectType: 'DEAL',
+        subjectId: 22,
+        subjectName: 'Route planning rollout',
+        dealValueUsd: 32_000,
+      },
+      {
+        entry: dealTimeline[1],
         subjectType: 'DEAL',
         subjectId: 22,
         subjectName: 'Route planning rollout',

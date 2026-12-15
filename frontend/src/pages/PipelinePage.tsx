@@ -359,7 +359,7 @@ export function PipelinePage() {
         </div>
         <div className="board-total-note">
           {plural(open.dealCount, 'open deal')} ·{' '}
-          {move.isPending ? 'Saving…' : 'Saved locally'}
+          {move.isPending ? 'Saving…' : 'Saved'}
         </div>
       </section>
       {moveError && (

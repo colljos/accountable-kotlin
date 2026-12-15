@@ -9,6 +9,7 @@ import com.accountable.application.port.outbound.SampleDataState
 import com.accountable.application.port.outbound.StageChangeRepository
 import com.accountable.application.port.outbound.Transactions
 import com.accountable.domain.model.ActivitySubject
+import kotlinx.datetime.TimeZone
 
 class SampleDataService(
     private val organizations: OrganizationRepository,
@@ -43,7 +44,8 @@ class SampleDataService(
     }
 
     private fun load() {
-        val data = SampleData.build(calendar.today(), calendar.now())
+        // The sample data is dated in UTC, whoever first loads it.
+        val data = SampleData.build(calendar.today(TimeZone.UTC), calendar.now(TimeZone.UTC))
         val organizationIds = data.organizations.associate {
             it.name to requireNotNull(organizations.save(it).id)
         }

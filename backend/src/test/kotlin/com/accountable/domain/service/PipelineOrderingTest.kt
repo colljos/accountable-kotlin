@@ -1,5 +1,6 @@
 package com.accountable.domain.service
 
+import com.accountable.domain.model.Authorship
 import com.accountable.domain.model.Deal
 import com.accountable.domain.model.DealStage
 import kotlinx.datetime.LocalDate
@@ -12,7 +13,7 @@ class PipelineOrderingTest {
     private val closeDate = LocalDate(2027, 1, 15)
 
     private fun deal(id: Long, stage: DealStage, position: Int, probability: Int = stage.defaultProbability) =
-        Deal(id = id, name = "Deal $id", stage = stage, valueUsd = 1_000 * id, probability = probability, closeDate = closeDate, position = position)
+        Deal(id = id, name = "Deal $id", stage = stage, valueUsd = 1_000 * id, probability = probability, closeDate = closeDate, position = position, authorship = Authorship.SAMPLE_DATA)
 
     private val board = listOf(
         deal(1, DealStage.NEW, 0),

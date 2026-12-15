@@ -45,6 +45,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-kotlinx-serialization-json")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.flywaydb:flyway-database-postgresql")
+    runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("com.h2database:h2")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
@@ -79,6 +83,13 @@ tasks.register("check-quick") {
     dependsOn("ktlintCheck", "detekt")
 }
 
+// The Docker build passes the built frontend, so the jar serves the pages as well as the API.
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
+    providers.gradleProperty("frontendDist").orNull?.let { frontendDist ->
+        from(frontendDist) { into("BOOT-INF/classes/static") }
+    }
+}
+
 tasks.named("check") {
     dependsOn("check-quick")
 }
@@ -89,11 +100,12 @@ tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
 
 tasks.register<JavaExec>("seed") {
     group = "application"
-    description = "Resets the local database to the sample data."
+    description = "Resets the local test-mode database to the sample data. It never touches Supabase."
     workingDir = projectDir
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "com.accountable.AccountableApplicationKt"
     args(
+        "--spring.profiles.active=local",
         "--accountable.sample-data=reset-and-exit",
         "--spring.main.web-application-type=none",
         "--spring.main.banner-mode=off",

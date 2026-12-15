@@ -15,6 +15,8 @@ export interface Organization {
   notes: string;
   contactCount: number;
   dealCount: number;
+  /** Who added the record: a person's name, or Sample data. */
+  addedBy: string;
 }
 
 export interface OrganizationInput {
@@ -33,6 +35,7 @@ export interface Contact {
   organizationId: number | null;
   organizationName: string | null;
   status: ContactStatus;
+  addedBy: string;
 }
 
 export interface ContactInput {
@@ -57,6 +60,7 @@ export interface Deal {
   closeDate: string;
   position: number;
   overdue: boolean;
+  addedBy: string;
 }
 
 export interface DealInput {
@@ -78,6 +82,7 @@ export interface Activity {
   completed: boolean;
   contactId: number | null;
   dealId: number | null;
+  addedBy: string;
 }
 
 export interface ActivityInput {

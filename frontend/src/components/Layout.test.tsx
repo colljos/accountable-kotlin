@@ -31,6 +31,8 @@ describe('Layout theme preference', () => {
       'false',
     );
     expect(screen.getByText('Dashboard route')).toBeInTheDocument();
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    expect(screen.queryByText(/Saved locally/)).not.toBeInTheDocument();
     await waitFor(() =>
       expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
     );

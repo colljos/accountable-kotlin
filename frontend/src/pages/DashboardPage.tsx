@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { api } from '../api/client';
 import { useDashboard, useSaveMutation } from '../api/queries';
 import type { Dashboard, FollowUp, RecentActivity } from '../api/types';
+import { AddedBy } from '../components/AddedBy';
 import { StageBarChart, WinsLineChart } from '../components/Charts';
 import { DealForm } from '../components/forms/DealForm';
 import { PageHeader } from '../components/PageHeader';
@@ -83,7 +84,8 @@ function FollowUpItem({
         <strong>{activity.description}</strong>
         <span>
           <Link to={subjectPath(subjectType, subjectId)}>{subjectName}</Link> ·{' '}
-          {activityTypeLabel(activity.type)}
+          {activityTypeLabel(activity.type)} ·{' '}
+          <AddedBy name={activity.addedBy} />
         </span>
         <time dateTime={activity.followUpDate ?? undefined}>
           {describeFollowUp(activity.followUpDate ?? today, today)}
@@ -131,9 +133,13 @@ function RecentItem({ item }: { item: RecentActivity }) {
           </strong>
         )}
         <small>
-          {isStageChange
-            ? `Moved from ${stageLabel(entry.fromStage!)}${dealValueUsd !== null ? ` · ${formatUsd(dealValueUsd)}` : ''}`
-            : entry.description}
+          {isStageChange ? (
+            `Moved from ${stageLabel(entry.fromStage!)}${dealValueUsd !== null ? ` · ${formatUsd(dealValueUsd)}` : ''}`
+          ) : (
+            <>
+              {entry.description} · <AddedBy name={entry.activity!.addedBy} />
+            </>
+          )}
         </small>
       </div>
       <time dateTime={entry.occurredAt}>

@@ -4,5 +4,5 @@ title = "Accountable gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Ignore the local git-ignored .env file"
-paths = ['''(^|/)\.env$''']
+description = "Ignore git-ignored local files: .env, and the end-to-end tests' saved sign-in, whose token only local test mode accepts"
+paths = ['''(^|/)\.env$''', '''(^|/)e2e/\.auth/''']

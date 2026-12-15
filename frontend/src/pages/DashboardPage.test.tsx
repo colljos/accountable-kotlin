@@ -49,6 +49,8 @@ describe('Dashboard', () => {
     ).getAllByRole('listitem');
     expect(followUps[0]).toHaveTextContent('Follow up on pricing');
     expect(followUps[0]).toHaveTextContent('2 days late');
+    expect(followUps[0]).toHaveTextContent('Added by Sample data');
+    expect(followUps[1]).toHaveTextContent('Added by Sam Lee');
     expect(followUps[1]).toHaveTextContent('Due today');
     expect(
       within(followUps[1]).getByRole('link', { name: 'Maya Chen' }),
@@ -61,6 +63,13 @@ describe('Dashboard', () => {
       'Route planning rollout moved to Negotiation',
     );
     expect(recent[0]).toHaveTextContent('Moved from Proposal · $32,000');
+    expect(recent[0]).not.toHaveTextContent('Added by');
+    expect(recent[1]).toHaveTextContent(
+      'Email logged on Route planning rollout',
+    );
+    expect(recent[1]).toHaveTextContent(
+      'Sent route optimisation results. · Added by Sam Lee',
+    );
   });
 
   it('refreshes its figures after a follow-up is marked done', async () => {

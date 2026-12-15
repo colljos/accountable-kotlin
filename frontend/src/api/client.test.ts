@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { api, ApiError, errorMessage } from './client';
+import {
+  api,
+  ApiError,
+  apiRequest,
+  connectApiAuth,
+  errorMessage,
+  timeZone,
+} from './client';
 
 describe('API client', () => {
   it('uses the expected methods and paths and serializes request bodies', async () => {
@@ -92,10 +99,81 @@ describe('API client', () => {
     );
     expect(fetchMock.mock.calls[0][1]?.headers).toEqual({
       Accept: 'application/json',
+      'X-Time-Zone': timeZone(),
     });
     expect(fetchMock.mock.calls[2][1]?.headers).toEqual({
       Accept: 'application/json',
+      'X-Time-Zone': timeZone(),
       'Content-Type': 'application/json',
+    });
+  });
+
+  it('signs each request with the bearer token and the time zone', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response('{}'));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+      timeZone: 'America/New_York',
+    } as Intl.ResolvedDateTimeFormatOptions);
+    const disconnect = connectApiAuth({
+      accessToken: async () => 'token-1',
+      signedOut: vi.fn(),
+    });
+
+    await apiRequest('GET', '/dashboard');
+    disconnect();
+    await apiRequest('GET', '/dashboard');
+
+    expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({
+      Authorization: 'Bearer token-1',
+      'X-Time-Zone': 'America/New_York',
+    });
+    expect(fetchMock.mock.calls[1][1]?.headers).not.toHaveProperty(
+      'Authorization',
+    );
+  });
+
+  it('signs the person out when the backend refuses their token', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ message: 'Sign in to continue.' }), {
+            status: 401,
+          }),
+      ),
+    );
+    const signedOut = vi.fn();
+    const disconnect = connectApiAuth({
+      accessToken: async () => 'expired',
+      signedOut,
+    });
+
+    await expect(api.dashboard.get()).rejects.toMatchObject({
+      status: 401,
+      message: 'Sign in to continue.',
+    });
+    expect(signedOut).toHaveBeenCalledOnce();
+    disconnect();
+  });
+
+  it('keeps the newer session when an older one stops', () => {
+    const older = connectApiAuth({
+      accessToken: async () => 'older',
+      signedOut: vi.fn(),
+    });
+    const newer = connectApiAuth({
+      accessToken: async () => 'newer',
+      signedOut: vi.fn(),
+    });
+    older();
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response('{}'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    return apiRequest('GET', '/dashboard').then(() => {
+      expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({
+        Authorization: 'Bearer newer',
+      });
+      newer();
     });
   });
 

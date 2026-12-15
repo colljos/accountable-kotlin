@@ -10,6 +10,7 @@ data class Contact(
     val jobTitle: String = "",
     val organizationId: Long? = null,
     val status: ContactStatus = ContactStatus.LEAD,
+    val authorship: Authorship,
 ) {
     fun validate(): Map<String, String> = buildMap {
         if (name.isBlank()) put("name", "Enter a name.")

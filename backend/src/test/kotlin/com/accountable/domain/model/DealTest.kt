@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class DealTest {
     private val today = LocalDate(2026, 12, 9)
     private fun deal(stage: DealStage = DealStage.NEW, probability: Int = stage.defaultProbability, closeDate: LocalDate = today) =
-        Deal(id = 1, name = "Route planning rollout", stage = stage, valueUsd = 32_000, probability = probability, closeDate = closeDate)
+        Deal(id = 1, name = "Route planning rollout", stage = stage, valueUsd = 32_000, probability = probability, closeDate = closeDate, authorship = Authorship.SAMPLE_DATA)
 
     @Test
     fun `should use the agreed default probability for each stage`() {
@@ -29,7 +29,7 @@ class DealTest {
 
     @Test
     fun `should start a new deal at its stage default probability`() {
-        assertEquals(50, Deal(name = "Pilot", stage = DealStage.PROPOSAL, valueUsd = 1_000, closeDate = today).probability)
+        assertEquals(50, Deal(name = "Pilot", stage = DealStage.PROPOSAL, valueUsd = 1_000, closeDate = today, authorship = Authorship.SAMPLE_DATA).probability)
     }
 
     @Test
@@ -55,7 +55,7 @@ class DealTest {
 
     @Test
     fun `should reject a missing name, a negative value and a probability outside 0 to 100`() {
-        val errors = Deal(name = " ", valueUsd = -1, probability = 101, closeDate = today).validate()
+        val errors = Deal(name = " ", valueUsd = -1, probability = 101, closeDate = today, authorship = Authorship.SAMPLE_DATA).validate()
         assertEquals(setOf("name", "valueUsd", "probability"), errors.keys)
     }
 }

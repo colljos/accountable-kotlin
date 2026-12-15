@@ -29,6 +29,7 @@ data class Deal(
     val probability: Int = stage.defaultProbability,
     val closeDate: LocalDate,
     val position: Int = 0,
+    val authorship: Authorship,
 ) {
     val isOpen: Boolean get() = stage.isOpen
 

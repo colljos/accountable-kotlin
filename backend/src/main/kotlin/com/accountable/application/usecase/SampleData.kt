@@ -6,6 +6,7 @@ import com.accountable.domain.model.ActivityType
 import com.accountable.domain.model.ActivityType.CALL
 import com.accountable.domain.model.ActivityType.EMAIL
 import com.accountable.domain.model.ActivityType.NOTE
+import com.accountable.domain.model.Authorship.Companion.SAMPLE_DATA
 import com.accountable.domain.model.Contact
 import com.accountable.domain.model.ContactStatus
 import com.accountable.domain.model.ContactStatus.CUSTOMER
@@ -46,6 +47,7 @@ private class SampleDates(val today: LocalDate, private val now: LocalDateTime) 
 /**
  * Realistic sample records, dated relative to today so that every screen looks current: deals won this month
  * and in past months, open deals closing soon and a few running late, and follow-ups due soon and overdue.
+ * No one added them, so they show Sample data as who added them.
  */
 object SampleData {
     data class SampleContact(val contact: Contact, val organization: String?)
@@ -82,42 +84,52 @@ private object SampleOrganizationRecords {
         Organization(
             name = "Northstar Labs", website = "northstarlabs.com", industry = "Technology",
             notes = "Product analytics team of 60. Prefers short weekly check-ins.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Atlas Freight", website = "atlasfreight.com", industry = "Logistics",
             notes = "Regional carrier with 140 trucks. Renewal decisions are made in the first quarter.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Dovetail Health", website = "dovetailhealth.org", industry = "Healthcare",
             notes = "Group of six outpatient clinics. Procurement needs two quotes.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Cedar & Stone", website = "cedarandstone.com", industry = "Retail",
             notes = "Home goods retailer with 12 stores.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Copperline Co.", website = "copperline.co", industry = "Manufacturing",
             notes = "Long-standing customer. Two plants in Ohio.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Pioneer Analytics", website = "pioneeranalytics.com", industry = "Finance",
             notes = "Investment research firm. Budget cycle runs April to March.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Calyx Studio", website = "calyx.studio", industry = "Design",
             notes = "Brand and product design agency.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Granite Works", website = "graniteworks.com", industry = "Construction",
             notes = "Commercial builder. Safety compliance is a priority.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Harbor & Pine", website = "harborandpine.com", industry = "Hospitality",
             notes = "Boutique hotel group with four properties.",
+            authorship = SAMPLE_DATA,
         ),
         Organization(
             name = "Brightpath Software", website = "brightpath.io", industry = "Technology",
             notes = "Growing software company, 35 staff.",
+            authorship = SAMPLE_DATA,
         ),
     )
 
@@ -167,7 +179,7 @@ private object SampleContactRecords {
         email: String,
         phone: String,
     ) = SampleData.SampleContact(
-        Contact(name = name, email = email, phone = phone, jobTitle = title, status = status),
+        Contact(name = name, email = email, phone = phone, jobTitle = title, status = status, authorship = SAMPLE_DATA),
         organization,
     )
 }
@@ -257,7 +269,7 @@ private object SampleDealRecords {
         organization: String?,
         mainContact: String?,
     ) = SampleData.SampleDeal(
-        Deal(name = name, stage = stage, valueUsd = valueUsd, closeDate = closeDate),
+        Deal(name = name, stage = stage, valueUsd = valueUsd, closeDate = closeDate, authorship = SAMPLE_DATA),
         organization,
         mainContact,
     )
@@ -413,6 +425,7 @@ private object SampleActivityRecords {
             followUpDate = followUpDate,
             completed = completed,
             subject = PLACEHOLDER_SUBJECT,
+            authorship = SAMPLE_DATA,
         ),
         contact,
         deal,
