@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
+import { SearchBox } from './SearchBox';
 
 const THEME_STORAGE_KEY = 'accountable-theme';
 
@@ -45,6 +46,7 @@ export function Layout() {
           ))}
         </nav>
         <div className="mast-right">
+          <SearchBox />
           <button
             type="button"
             className="theme-toggle"
@@ -53,10 +55,6 @@ export function Layout() {
           >
             Dark mode
           </button>
-          <span className="saved">
-            <i aria-hidden="true" />
-            Saved
-          </span>
         </div>
       </header>
       <main className="main">

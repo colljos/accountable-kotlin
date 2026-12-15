@@ -20,7 +20,15 @@ Phase 1 of 3, sign-in and who added, is built and passes `npm run check`:
 
 Phase 1 was checked by hand: the built image ran against Supabase with `npm run start:docker`, a real user signed in and added an organization, and it showed their name. A read-only check of the live database found the `accountable` schema with its six tables, `people` and Flyway's V1 and V2; `added_by` and `changed_by` set to that person on the new organization; and no `anon` or `authenticated` access to the schema, which Supabase's Data API doesn't serve. Supabase's security advisors report nothing new; the one warning, leaked password protection being off, is a setting of the Supabase project. The Supabase user's metadata has no `display_name` yet, so the app shows that person by their email until one is set in Supabase's dashboard.
 
-Phases 2 (search) and 3 (the user menu and theme choice) are next.
+Phase 2 of 3, search, is built:
+
+- The top bar has the Accountable name and the navigation on the left, then the search box and, until phase 3, the Dark mode button on the right. The "Saved" note is gone from the top bar; the pipeline board says "Saved" after a move.
+- `GET /api/search?q=` finds organizations, contacts and deals whose name contains the text, in any case: up to five of each, A to Z, ignoring case. Spaces around the text are ignored, blank text finds nothing without asking the database, and text over 100 characters is refused. `%`, `_` and `\` match themselves.
+- The search box shows results as you type, grouped by type, with the organization beside each contact and deal. The arrow keys move through them, Enter or a click opens one and clears the box, and Escape or a click elsewhere closes them.
+
+Phase 2 was checked by hand through the built image against Supabase: a name typed in a different case is found, and `%` matches only itself on Postgres.
+
+Phase 3, the user menu and theme choice, is next.
 
 Dark mode is implemented with a persistent accessible toggle, centralized light and dark tokens, and unit and browser coverage for preferences, routed pages, dialogs, and reload persistence. Dashboard and pipeline screenshots in both themes are saved under `docs/changes/dark-mode/`; `npm run check` passes.
 

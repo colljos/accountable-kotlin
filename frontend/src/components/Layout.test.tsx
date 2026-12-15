@@ -1,21 +1,41 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { renderWithProviders } from '../test/support';
 import { Layout } from './Layout';
 
 const THEME_STORAGE_KEY = 'accountable-theme';
 
 const renderLayout = () =>
-  render(
-    <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<p>Dashboard route</p>} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+  renderWithProviders(
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<p>Dashboard route</p>} />
+      </Route>
+    </Routes>,
   );
+
+const comesBefore = (first: Element, second: Element) =>
+  Boolean(
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+
+describe('Layout top bar', () => {
+  it('has the name, the navigation and the search box in that order, and no Saved note', () => {
+    renderLayout();
+    const topBar = within(screen.getByRole('banner'));
+
+    const name = topBar.getByRole('link', { name: 'Accountable home' });
+    const navigation = topBar.getByRole('navigation', { name: 'Main' });
+    const search = topBar.getByRole('combobox', { name: 'Search' });
+
+    expect(comesBefore(name, navigation)).toBe(true);
+    expect(comesBefore(navigation, search)).toBe(true);
+    expect(topBar.queryByText(/Saved/)).not.toBeInTheDocument();
+    expect(screen.getByText('Dashboard route')).toBeInTheDocument();
+  });
+});
 
 describe('Layout theme preference', () => {
   beforeEach(() => {
@@ -30,9 +50,6 @@ describe('Layout theme preference', () => {
       'aria-pressed',
       'false',
     );
-    expect(screen.getByText('Dashboard route')).toBeInTheDocument();
-    expect(screen.getByText('Saved')).toBeInTheDocument();
-    expect(screen.queryByText(/Saved locally/)).not.toBeInTheDocument();
     await waitFor(() =>
       expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
     );
