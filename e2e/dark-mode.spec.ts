@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const screenshotDirectory = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../docs/changes/dark-mode",
-);
+/**
+ * Saves a full-page screenshot in this test's folder under test-results/, which git ignores, so running the tests
+ * changes no tracked files.
+ */
+async function saveScreenshot(page: Page, name: string) {
+  await page.screenshot({ path: test.info().outputPath(name), fullPage: true });
+}
 
 /** Chooses a theme in the user menu, then closes the menu. */
 async function chooseTheme(page: Page, theme: "Light" | "Dark" | "System") {
@@ -29,10 +30,7 @@ test("the menu's theme covers the dashboard, pipeline and dialogs, and persists 
     "background-color",
     "rgb(240, 244, 245)",
   );
-  await page.screenshot({
-    path: path.join(screenshotDirectory, "dashboard-light.png"),
-    fullPage: true,
-  });
+  await saveScreenshot(page, "dashboard-light.png");
 
   await chooseTheme(page, "Dark");
   await expect(documentRoot).toHaveAttribute("data-theme", "dark");
@@ -40,10 +38,7 @@ test("the menu's theme covers the dashboard, pipeline and dialogs, and persists 
     "background-color",
     "rgb(0, 0, 0)",
   );
-  await page.screenshot({
-    path: path.join(screenshotDirectory, "dashboard-dark.png"),
-    fullPage: true,
-  });
+  await saveScreenshot(page, "dashboard-dark.png");
 
   const navigation = page.getByRole("navigation", { name: "Main" });
   await navigation.getByRole("link", { name: "Pipeline" }).click();
@@ -51,17 +46,11 @@ test("the menu's theme covers the dashboard, pipeline and dialogs, and persists 
     page.getByRole("heading", { name: "Pipeline", level: 1 }),
   ).toBeVisible();
   await expect(documentRoot).toHaveAttribute("data-theme", "dark");
-  await page.screenshot({
-    path: path.join(screenshotDirectory, "pipeline-dark.png"),
-    fullPage: true,
-  });
+  await saveScreenshot(page, "pipeline-dark.png");
 
   await chooseTheme(page, "Light");
   await expect(documentRoot).toHaveAttribute("data-theme", "light");
-  await page.screenshot({
-    path: path.join(screenshotDirectory, "pipeline-light.png"),
-    fullPage: true,
-  });
+  await saveScreenshot(page, "pipeline-light.png");
 
   await chooseTheme(page, "Dark");
   await page.reload();
